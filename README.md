@@ -71,6 +71,8 @@ Optional settings:
 type: custom:dishwasher-card
 device_id: 0123456789abcdef0123456789abcdef
 accent_color: var(--primary-color)
+logo: /local/bosch-logo.webp   # company logo tile next to the title
+image: /local/dishwasher.webp   # a photo of the dishwasher instead of the drawing
 show_program: true
 show_delay: true
 show_options: true

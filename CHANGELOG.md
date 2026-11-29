@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.1 — 2026-11-29
+
+### Patch Changes
+
+- **Layout:** one column in the same style as the other cards: a header with a logo tile (`logo`), the model and the state, and an Online/Offline pill; then the dishwasher, water and energy use, and an open ring with a countdown clock and the progress; door and remote-start status; *Program · Start delay* and *Options* sections; the Start button; and maintenance.
+- **Photo:** `image` shows a photo of the dishwasher instead of the drawing.
+- **Options:** only options the dishwasher offers are shown. *Silence on demand* can be chosen before a programme starts and switches on as soon as the dishwasher allows it.
+- **More sensors:** salt, rinse aid, water and energy forecast, and the run count (in maintenance).
+- **Maintenance:** small tiles, those that need attention first, with a "need attention" summary.
+- **Lists:** the programme list opens in the dark or light colours of Home Assistant's current mode, so its options are always readable.
+- **Home Connect Local:** options are found by their translation keys, so like-named entities are no longer mixed up.
+
 ## 0.5.0 — 2026-11-29
 
 First release of this maintained fork of derliebemarcus/homeassistant_custom_dishwasher_card (0.4.2).
