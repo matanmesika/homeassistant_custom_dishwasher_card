@@ -217,8 +217,35 @@ test("renders loading, missing and populated card states", () => {
   assert.match(card.shadowRoot.innerHTML, /55%/);
   assert.match(card.shadowRoot.innerHTML, /Eco 50°/);
   assert.match(card.shadowRoot.innerHTML, /Hygiene\+/);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /data-action="start"/, "no Start button while a programme runs");
 });
 
+test("finds the start button by domain, never the remote-start sensor", async () => {
+  const card = createCard({ language: "en-US" });
+  card._config.device_id = "dev";
+  card._hass = createHass({});
+  card._hass.callWS = async () => [
+    { ei: "binary_sensor.dishwasher_remote_start", di: "dev", pl: "homeconnect_ws" },
+    { ei: "button.dishwasher_start", di: "dev", pl: "homeconnect_ws" },
+    { ei: "switch.dishwasher_speed_on_demand", di: "dev", pl: "homeconnect_ws" },
+  ];
+  await card._discover();
+  assert.equal(card._entities.start, "button.dishwasher_start");
+  assert.equal(card._entities.remoteStart, "binary_sensor.dishwasher_remote_start");
+  assert.equal(card._entities.varioSpeed, "switch.dishwasher_speed_on_demand");
+});
+
+test("takes the Extra Dry programme option, not the Extra Dry device setting", async () => {
+  const card = createCard({ language: "en-US" });
+  card._config.device_id = "dev";
+  card._hass = createHass({});
+  card._hass.callWS = async () => [
+    { ei: "switch.dishwasher_extra_dry", di: "dev", pl: "homeconnect_ws", tk: "switch_extra_dry", ec: 0 },
+    { ei: "switch.dishwasher_extra_dry_2", di: "dev", pl: "homeconnect_ws", tk: "switch_extra_dry_option" },
+  ];
+  await card._discover();
+  assert.equal(card._entities.extraDry, "switch.dishwasher_extra_dry_2");
+});
 
 test("supports current Home Connect Local program identifiers", () => {
   const card = createCard({ language: "en-US" });
@@ -296,6 +323,31 @@ test("renders Home Connect Local maintenance statuses only when enabled", () => 
   assert.match(html, />28</);
 });
 
+test("hides options the dishwasher cannot use right now, but lets Silence on demand be armed", () => {
+  const entities = { extraDry: "switch.dishwasher_extra_dry", silence: "switch.dishwasher_silence_on_demand", varioSpeed: "switch.dishwasher_speed_on_demand" };
+  const states = {
+    "switch.dishwasher_extra_dry": entityState("off"),
+    "switch.dishwasher_silence_on_demand": entityState("unavailable"),
+    "switch.dishwasher_speed_on_demand": entityState("unavailable"),
+  };
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  const card = createCard({ language: "en-US", entities, states });
+  assert.match(card._optionControls(), /Extra Dry/);
+  assert.doesNotMatch(card._optionControls(), /Speed/);
+  assert.match(card._optionControls(), /data-arm="silence"/);
+  card._setArmed("silence", true);
+  assert.match(card._optionControls(), /active armed.*at start/);
+
+  const calls = [];
+  card._service = async (...args) => calls.push(args);
+  states["switch.dishwasher_silence_on_demand"] = entityState("off");
+  card._applyArmed();
+  assert.deepEqual(calls, [["switch", "turn_on", { entity_id: "switch.dishwasher_silence_on_demand" }]]);
+  assert.equal(card._armed("silence"), false);
+  delete globalThis.localStorage;
+});
+
 test("includes Extra Dry in program option controls", () => {
   const entities = { extraDry: "switch.dishwasher_extra_dry_option" };
   const states = { "switch.dishwasher_extra_dry_option": entityState("on") };
@@ -305,7 +357,7 @@ test("includes Extra Dry in program option controls", () => {
   assert.match(card._optionControls(), /active/);
 });
 
-test("lays maintenance out as one row of state-coloured tiles", () => {
+test("puts maintenance items that need attention first, under a summary badge", () => {
   const entities = {
     salt: "sensor.dishwasher_salt",
     rinseAid: "sensor.dishwasher_rinse_aid",
@@ -318,8 +370,8 @@ test("lays maintenance out as one row of state-coloured tiles", () => {
   };
   const card = createCard({ language: "en-US", entities, states, config: { show_maintenance: true } });
   const html = card._maintenance();
-  assert.match(html, /--mnt-count:3/);
-  assert.match(html, /mnt-tile bad" data-info="salt"/);
+  assert.match(html, /mnt-badge bad">1 need attention</);
+  assert.match(html, /mnt-grid"><button class="mnt-tile bad" data-info="salt"/);
   assert.match(html, /mnt-tile good" data-info="rinseAid"/);
   assert.match(html, /1 need attention/);
 
@@ -347,4 +399,26 @@ test("shows running time, total and a time bar while a programme runs", () => {
 
   states["sensor.dishwasher_operation_state"] = entityState("ready");
   assert.equal(createCard({ language: "en-US", entities, states })._timing(), null);
+});
+
+test("shows the maker's logo when configured, else its name on a badge", () => {
+  const card = createCard({ language: "en-US", entities: { operation: "sensor.dishwasher_operation_state" }, states: { "sensor.dishwasher_operation_state": entityState("ready") } });
+  card._config.device_id = "dev";
+  card._hass.devices = { dev: { manufacturer: "Bosch", model: "Dishwasher" } };
+  assert.match(card._badge(), /class="badge"[^>]*>BOSCH</);
+  card._config.logo = "/local/logos/bosch.webp";
+  assert.match(card._badge(), /<img src="\/local\/logos\/bosch.webp" alt="Bosch">/);
+});
+
+test("shows water and energy forecasts with bars and the run count", () => {
+  const entities = { waterForecast: "sensor.dishwasher_water_forecast", energyForecast: "sensor.dishwasher_energy_forecast", startCount: "sensor.dishwasher_start_count" };
+  const states = {
+    "sensor.dishwasher_water_forecast": entityState("50.0", { unit_of_measurement: "%" }),
+    "sensor.dishwasher_energy_forecast": entityState("55.0", { unit_of_measurement: "%" }),
+    "sensor.dishwasher_start_count": entityState("162"),
+  };
+  const html = createCard({ language: "en-US", entities, states })._stats();
+  assert.match(html, /Water<\/span><b>50%<\/b><i class="bar"><i style="width:50%">/);
+  assert.match(html, /Energy<\/span><b>55%<\/b>/);
+  assert.doesNotMatch(html, /Runs/, "the run count is in the maintenance panel");
 });
