@@ -1,5 +1,5 @@
 // x-release-please-start-version
-const VERSION = "0.5.0";
+const VERSION = "0.5.1";
 // x-release-please-end
 
 const SUFFIXES = {
@@ -18,17 +18,32 @@ const SUFFIXES = {
   intensiveZone: ["_intensive_zone"],
   power: ["_power"],
   silence: ["_silence", "_silence_on_demand"],
-  varioSpeed: ["_vario_speed_plus", "_vario_speed"],
+  varioSpeed: ["_vario_speed_plus", "_vario_speed", "_speed_on_demand"],
   extraDry: ["_extra_dry_option", "_extra_dry"],
   stop: ["_stop_program", "_abort"],
-  salt: ["_salt"],
-  rinseAid: ["_rinse_aid"],
+  start: ["button:_start"],
+  salt: ["sensor:_salt", "binary_sensor:_salt"],
+  rinseAid: ["sensor:_rinse_aid", "binary_sensor:_rinse_aid"],
   machineCareRemainingRuns: ["_machinecare_remaining_runs"],
   machineCare: ["_machine_care"],
   smartFilter: ["_smart_filter_cleaning"],
   machineCareFilter: ["_machinecare_and_filter"],
   checkFilter: ["_check_filter_system"],
   heaterCalcified: ["_water_heater_calcified"],
+  waterForecast: ["sensor:_water_forecast"],
+  energyForecast: ["sensor:_energy_forecast"],
+  startCount: ["sensor:_start_count"],
+};
+
+// Home Connect Local names some entities alike (Extra Dry as a device setting and as a programme
+// option); its translation key tells them apart and wins over the entity id.
+const TRANSLATION_KEYS = {
+  extraDry: ["switch_extra_dry_option"],
+  silence: ["switch_silence_on_demand"],
+  varioSpeed: ["switch_speed_on_demand", "switch_vario_speed_plus"],
+  intensiveZone: ["switch_intensive_zone"],
+  hygiene: ["switch_hygiene_plus"],
+  halfLoad: ["switch_half_load"],
 };
 
 const DEFAULT_PROGRAMS = {
@@ -70,6 +85,7 @@ const TEXT = {
     active: "Aktiv",
     off: "Aus",
     powerOn: "Einschalten",
+    start: "Starten",
     stop: "Programm stoppen",
     confirm: "Laufendes Programm wirklich stoppen?",
     noProgram: "Kein Programm gewählt",
@@ -88,6 +104,8 @@ const TEXT = {
     hygiene: "Hygiene+",
     halfLoad: "Halbe Beladung",
     silence: "Silence on Demand",
+    atStart: "beim Start",
+    armHint: "Nur während eines Programms verfügbar – wird beim Start eingeschaltet",
     extraDry: "Extra Dry",
     maintenance: "Wartung",
     remaining: "Restzeit",
@@ -105,6 +123,9 @@ const TEXT = {
     descale: "Entkalken",
     salt: "Salz",
     rinseAid: "Klarspüler",
+    water: "Wasser",
+    energy: "Energie",
+    runs: "Starts",
     smartFilter: "Smart Filter",
     machineCare: "Machine Care",
     machineCareFilter: "Machine Care & Filter",
@@ -130,6 +151,7 @@ const TEXT = {
     active: "Active",
     off: "Off",
     powerOn: "Power on",
+    start: "Start",
     stop: "Stop program",
     confirm: "Really stop the running program?",
     noProgram: "No program selected",
@@ -148,6 +170,8 @@ const TEXT = {
     hygiene: "Hygiene+",
     halfLoad: "Half load",
     silence: "Silence on demand",
+    atStart: "at start",
+    armHint: "Only available while a programme runs – switched on when it starts",
     extraDry: "Extra Dry",
     maintenance: "Maintenance",
     remaining: "Remaining",
@@ -165,6 +189,9 @@ const TEXT = {
     descale: "Descaling needed",
     salt: "Salt",
     rinseAid: "Rinse Aid",
+    water: "Water",
+    energy: "Energy",
+    runs: "Runs",
     smartFilter: "Smart Filter",
     machineCare: "Machine Care",
     machineCareFilter: "Machine Care & Filter",
@@ -182,6 +209,36 @@ class DishwasherCard extends HTMLElement {
     this._entities = null;
     this._discovering = false;
     this._signature = "";
+  }
+
+  connectedCallback() {
+    this._tick = setInterval(() => this._updateCountdown(), 15000);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._tick);
+    this._tick = undefined;
+  }
+
+  /** Seconds left: while a programme runs, counted down from the last remaining-time update. */
+  _countdownSeconds() {
+    const seconds = this._durationSeconds("remainingTime");
+    if (seconds === null || seconds < 0) return null;
+    if (this._operation() !== "run") return seconds;
+    const updated = new Date(this._state("remainingTime")?.last_updated || this._state("remainingTime")?.last_changed || 0).getTime();
+    const passed = Number.isFinite(updated) && updated > 0 ? Math.max(0, (Date.now() - updated) / 1000) : 0;
+    return Math.max(0, seconds - passed);
+  }
+
+  _clock(seconds) {
+    if (seconds === null) return "—";
+    const minutes = Math.ceil(seconds / 60);
+    return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+  }
+
+  _updateCountdown() {
+    const element = this.shadowRoot?.querySelector(".ring .clock");
+    if (element) element.textContent = this._clock(this._countdownSeconds());
   }
 
   static getConfigElement() {
@@ -202,6 +259,7 @@ class DishwasherCard extends HTMLElement {
       show_delay: true,
       show_options: true,
       show_maintenance: false,
+      icon_position: "left",
       ...config,
     };
     // Entities set by hand override the ones found on the device; without a device they are used as they are.
@@ -214,6 +272,8 @@ class DishwasherCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    // Opened lists follow Home Assistant's dark/light mode, whatever the theme defines.
+    this.style.setProperty("--dw-scheme", hass?.themes?.darkMode ? "dark" : "light");
     if (!this._entities && !this._discovering && this._config?.device_id) {
       void this._discover();
     }
@@ -240,19 +300,24 @@ class DishwasherCard extends HTMLElement {
     try {
       const result = await this._hass.callWS({ type: "config/entity_registry/list_for_display" });
       const registry = Array.isArray(result) ? result : result?.entities || [];
-      const ids = registry
+      const entries = registry
         .filter((entry) => {
           const device = entry.di || entry.device_id;
           const platform = entry.pl || entry.platform;
           return device === this._config.device_id &&
             (!platform || ["home_connect", "homeconnect_ws"].includes(platform));
-        })
-        .map((entry) => entry.ei || entry.entity_id)
-        .filter(Boolean);
+        });
+      const ids = entries.map((entry) => entry.ei || entry.entity_id).filter(Boolean);
 
       this._entities = {};
       for (const [key, suffixes] of Object.entries(SUFFIXES)) {
-        const id = ids.find((candidate) => suffixes.some((suffix) => candidate.endsWith(suffix)));
+        // "domain:_suffix" also requires the domain, so "button:_start" never matches "…_remote_start".
+        const matches = (candidate, suffix) => {
+          const [domain, end] = suffix.includes(":") ? suffix.split(":") : [null, suffix];
+          return candidate.endsWith(end) && (!domain || candidate.startsWith(`${domain}.`));
+        };
+        const byKey = entries.find((entry) => (TRANSLATION_KEYS[key] || []).includes(entry.tk || entry.translation_key));
+        const id = (byKey && (byKey.ei || byKey.entity_id)) || ids.find((candidate) => suffixes.some((suffix) => matches(candidate, suffix)));
         if (id) this._entities[key] = id;
       }
       Object.assign(this._entities, this._overrides);
@@ -395,6 +460,46 @@ class DishwasherCard extends HTMLElement {
     return { label: this._text.ok, tone: "good" };
   }
 
+  _manufacturer() {
+    const entityId = Object.values(this._entities || {})[0];
+    const deviceId = this._config.device_id || this._hass?.entities?.[entityId]?.device_id;
+    return (deviceId && this._hass?.devices?.[deviceId]?.manufacturer) || "";
+  }
+
+  // The maker's logo (config "logo": an image URL), else its name on a coloured badge.
+  _badge() {
+    if (this._config.logo) return `<span class="badge img"><img src="${this._escape(this._config.logo)}" alt="${this._escape(this._manufacturer())}"></span>`;
+    const brand = this._manufacturer();
+    return brand ? `<span class="badge" aria-hidden="true">${this._escape(brand.toUpperCase().slice(0, 7))}</span>` : "";
+  }
+
+  _model() {
+    const entityId = Object.values(this._entities || {})[0];
+    const deviceId = this._config.device_id || this._hass?.entities?.[entityId]?.device_id;
+    const device = deviceId ? this._hass?.devices?.[deviceId] : null;
+    return device ? [device.manufacturer, device.model].filter(Boolean).join(" ") : "";
+  }
+
+  // A slim built-in dishwasher: the open top shows the tub and racks, then a black control strip
+  // with a small display, a white door and a plinth.
+  _machineSvg(online) {
+    return `<svg class="dw ${online ? "lit" : ""}" viewBox="0 0 60 88" aria-hidden="true">
+      <defs>
+        <linearGradient id="dw-tub" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6f757b"/><stop offset="1" stop-color="#c9cdd1"/></linearGradient>
+        <linearGradient id="dw-door" x1="0" x2="1"><stop offset="0" stop-color="#e9ebed"/><stop offset=".5" stop-color="#fbfbfc"/><stop offset="1" stop-color="#e4e6e9"/></linearGradient>
+      </defs>
+      <rect x="1" y="1" width="58" height="22" rx="1.5" fill="#e3e5e8" stroke="#b9bdc2" stroke-width=".6"/>
+      <rect x="4.5" y="3" width="51" height="18.5" rx="1" fill="url(#dw-tub)"/>
+      <path d="M7 13.5h46M7 18.5h46M9 13.5v5M15 13.5v5M21 13.5v5M27 13.5v5M33 13.5v5M39 13.5v5M45 13.5v5M51 13.5v5" stroke="#eef0f2" stroke-width=".7" fill="none" opacity=".85"/>
+      <path d="M9 6.5h17v4.5H9zM34 6.5h17v4.5H34z" stroke="#eef0f2" stroke-width=".6" fill="none" opacity=".7"/>
+      <rect x="0.5" y="22.5" width="59" height="5.5" rx=".6" fill="#1b1c1e"/>
+      <circle cx="11" cy="25.2" r=".7" fill="#e53935"/><path d="M14 25.2h7M39 25.2h13" stroke="#8a8f95" stroke-width=".6" stroke-dasharray="1 1.3"/>
+      <rect class="dw-display" x="25" y="23.6" width="10" height="3.2" rx=".5"/>
+      <rect x="1" y="28.5" width="58" height="50.5" rx=".8" fill="url(#dw-door)" stroke="#cfd3d7" stroke-width=".6"/>
+      <rect x="3" y="80" width="54" height="7" rx=".8" fill="#eceef0" stroke="#cfd3d7" stroke-width=".5"/>
+    </svg>`;
+  }
+
   _escape(value) {
     return String(value ?? "")
       .replaceAll("&", "&amp;")
@@ -415,58 +520,86 @@ class DishwasherCard extends HTMLElement {
       return;
     }
 
+    this._applyArmed();
     const t = this._text;
     const operation = this._operation();
     const progress = this._progress();
     const percentage = progress ?? 0;
+    // An open ring: 270 degrees, with the gap at the bottom.
     const circumference = 2 * Math.PI * 58;
-    const offset = circumference * (1 - percentage / 100);
+    const arc = circumference * 0.75;
+    const filled = arc * (percentage / 100);
     const program = this._program();
     const finish = this._finish();
     const remaining = this._remaining();
-    const timing = this._timing();
     const door = this._door();
     const online = this._on("connectivity");
     const remote = this._on("remoteStart");
     const running = this._running();
 
+    const startReady = this._available("start");
+    const canPowerOn = this._available("power") && !this._on("power");
+    const startLabel = startReady ? t.start : t.powerOn;
+    const right = this._config.icon_position === "right";
+
     this.shadowRoot.innerHTML = this._frame(`
-      <div class="card" style="--accent:${this._escape(this._config.accent_color || "var(--primary-color)")}">
-        <header>
-          <div><div class="title">${this._escape(this._config.title)}</div><div class="subtitle">${this._escape(this._programLabel(program))}</div></div>
-          ${this._state("connectivity") ? `<button class="status ${online ? "good" : "bad"}" data-info="connectivity"><span></span>${online ? t.online : t.offline}</button>` : ""}
-        </header>
-        <div class="hero">
-          <div class="visual ${running ? "running" : ""}">
-            <svg viewBox="0 0 140 140"><circle class="track" cx="70" cy="70" r="58"></circle><circle class="value" cx="70" cy="70" r="58" style="stroke-dasharray:${circumference};stroke-dashoffset:${offset}"></circle></svg>
-            <div class="machine"><ha-icon icon="mdi:dishwasher"></ha-icon>${running ? '<i class="b1"></i><i class="b2"></i><i class="b3"></i>' : ""}</div>
-            <div class="percent"><b>${progress === null ? "—" : `${Math.round(progress)}%`}</b><small>${t.progress}</small></div>
-          </div>
-          <div class="summary">
-            <div class="operation ${this._escape(operation)}">${this._escape(t[operation] || t.unknown)}</div>
-            <div class="program">${this._escape(this._programLabel(program))}</div>
-            <div class="facts">
-              ${finish ? `<div><ha-icon icon="mdi:clock-check-outline"></ha-icon><span><small>${t.finish}</small>${this._escape(finish)}</span></div>` : ""}
-              ${timing ? `<div><ha-icon icon="mdi:timer-play-outline"></ha-icon><span><small>${t.elapsed}</small>${this._escape(this._formatDuration(timing.elapsed))}</span></div>` : ""}
-              ${remaining ? `<div><ha-icon icon="mdi:timer-sand"></ha-icon><span><small>${t.remaining}</small>${this._escape(remaining)}</span></div>` : ""}
-              ${timing ? `<div><ha-icon icon="mdi:timer-outline"></ha-icon><span><small>${t.total}</small>${this._escape(this._formatDuration(timing.total))}</span></div>` : ""}
-              ${this._state("door") ? `<div><ha-icon icon="${door.icon}"></ha-icon><span><small>${t.program}</small>${this._escape(door.label)}</span></div>` : ""}
-            </div>
-            ${timing ? `<div class="timebar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(timing.ratio * 100)}"><i style="width:${(timing.ratio * 100).toFixed(1)}%"></i></div>` : ""}
+      <div class="card" role="group" aria-label="${this._escape(this._config.title)}" style="--accent:${this._escape(this._config.accent_color || "var(--primary-color)")}">
+        <div class="head">
+          ${this._badge()}
+          <div class="name"><b>${this._escape(this._config.title || this._model())}</b><small>${this._escape(t[operation] || t.unknown)}${program ? ` · ${this._escape(this._programLabel(program))}` : ""}</small></div>
+          ${this._state("connectivity") ? `<button class="pill ${online ? "good" : "bad"}" data-info="connectivity"><i class="dot"></i>${online ? t.online : t.offline}</button>` : ""}
+        </div>
+        <div class="top ${right ? "flip" : ""}">
+          <div class="machine ${running ? "running" : ""} ${online || !this._state("connectivity") ? "" : "offline"}" data-info="connectivity" title="${this._state("connectivity") ? (online ? t.online : t.offline) : ""}">${this._config.image ? `<img class="photo" src="${this._escape(this._config.image)}" alt="">` : this._machineSvg(online)}${running ? '<i class="b1"></i><i class="b2"></i><i class="b3"></i>' : ""}</div>
+          ${this._stats()}
+          <div class="ring ${running ? "running" : ""}" title="${finish ? `${t.finish} ${this._escape(finish)}` : ""}">
+            <svg viewBox="0 0 140 140"><circle class="track" cx="70" cy="70" r="58" style="stroke-dasharray:${arc} ${circumference}"></circle><circle class="value" cx="70" cy="70" r="58" style="stroke-dasharray:${filled} ${circumference}"></circle></svg>
+            <b class="clock">${this._clock(this._countdownSeconds())}</b>
+            <span class="operation ${this._escape(operation)}">${this._escape(t[operation] || t.unknown)}</span>
+            <small class="pct">${Math.round(progress ?? 0)}%</small>
           </div>
         </div>
-        <div class="pills">
+        <div class="status">
           ${this._state("door") ? `<button class="pill ${door.tone}" data-info="door"><ha-icon icon="${door.icon}"></ha-icon>${this._escape(door.label)}</button>` : ""}
           ${this._state("remoteStart") ? `<button class="pill ${remote ? "good" : "muted"}" data-info="remoteStart"><ha-icon icon="${remote ? "mdi:play-network" : "mdi:play-network-outline"}"></ha-icon>${remote ? t.remote : t.noRemote}</button>` : ""}
         </div>
-        ${this._programControl(running)}
-        ${this._delayControl(running)}
-        ${this._optionControls()}
-        ${this._maintenance()}
+        ${this._section("mdi:format-list-checks", [this._config.show_program && t.program, this._config.show_delay && !running && t.delay].filter(Boolean).join(" · "), this._controls(running))}
+        ${this._section("mdi:tune-variant", t.options, this._optionControls())}
+        ${!running && (startReady || canPowerOn) ? `<footer class="sec"><button class="action start" data-action="start"><ha-icon icon="${startReady ? "mdi:play" : "mdi:power"}"></ha-icon>${startLabel}</button></footer>` : ""}
         ${this._actions()}
+        ${this._maintenance()}
       </div>
     `);
     this._bind();
+  }
+
+  // Water and energy the selected programme will use (Home Connect gives a percentage of the
+  // machine's most hungry programme), and how many programmes the machine has run.
+  _stats() {
+    const rows = [
+      ["waterForecast", this._text.water, "mdi:water-outline", true],
+      ["energyForecast", this._text.energy, "mdi:lightning-bolt-outline", true],
+    ]
+      .filter(([key]) => this._available(key))
+      .map(([key, label, icon, percent]) => {
+        const value = Number(this._state(key).state);
+        if (!Number.isFinite(value)) return "";
+        const shown = percent ? `${Math.round(value)}%` : String(Math.round(value));
+        const bar = percent ? `<i class="bar"><i style="width:${Math.max(0, Math.min(100, value))}%"></i></i>` : "";
+        return `<button class="stat" data-info="${key}" title="${this._escape(`${label}: ${shown}`)}"><ha-icon icon="${icon}"></ha-icon><span>${this._escape(label)}</span><b>${shown}</b>${bar}</button>`;
+      })
+      .join("");
+    return rows ? `<div class="stats">${rows}</div>` : "";
+  }
+
+  _section(icon, label, body) {
+    return body ? `<section class="sec"><div class="sec-head"><ha-icon icon="${icon}"></ha-icon><span>${this._escape(label)}</span></div>${body}</section>` : "";
+  }
+
+  _controls(running) {
+    const program = this._programControl(running);
+    const delay = this._delayControl(running);
+    return program || delay ? `<div class="controls">${program}${delay}</div>` : "";
   }
 
   _programControl(running) {
@@ -475,12 +608,12 @@ class DishwasherCard extends HTMLElement {
     const options = state.attributes?.options || [];
     if (!options.length) return "";
     const html = options.map((value) => `<option value="${this._escape(value)}" ${value === state.state ? "selected" : ""}>${this._escape(this._programLabel(value))}</option>`).join("");
-    return `<section><label><ha-icon icon="mdi:playlist-check"></ha-icon>${this._text.program}</label><div class="select"><select id="program" ${running ? "disabled" : ""}>${html}</select><ha-icon icon="mdi:chevron-down"></ha-icon></div></section>`;
+    return `<div class="select"><select id="program" aria-label="${this._text.program}" ${running ? "disabled" : ""}>${html}</select><ha-icon icon="mdi:chevron-down"></ha-icon></div>`;
   }
 
   _delayControl(running) {
     if (!this._config.show_delay || !this._available("delay") || running) return "";
-    return `<section><label><ha-icon icon="mdi:clock-start"></ha-icon>${this._text.delay}</label><div class="segments"><button data-delay="0">${this._text.now}</button><button data-delay="3600">+1 h</button><button data-delay="10800">+3 h</button></div></section>`;
+    return `<div class="segments" role="group" aria-label="${this._text.delay}"><button data-delay="0">${this._text.now}</button><button data-delay="3600">+1 h</button><button data-delay="10800">+3 h</button></div>`;
   }
 
   _optionControls() {
@@ -493,14 +626,51 @@ class DishwasherCard extends HTMLElement {
       ["silence", this._text.silence, "mdi:volume-off"],
       ["extraDry", this._text.extraDry, "mdi:weather-sunny"],
     ];
+    // Only the options the dishwasher offers right now. Silence on demand only exists while a
+    // programme runs, so before that it can be armed: the card switches it on once it appears.
     const buttons = definitions
-      .filter(([key]) => this._available(key))
+      .filter(([key]) => this._available(key) || (key === "silence" && this._state(key)))
       .map(([key, label, icon]) => {
+        if (!this._available(key)) {
+          const armed = this._armed(key);
+          return `<button class="chip ${armed ? "active armed" : ""}" data-arm="${key}" aria-pressed="${armed}" title="${this._text.armHint}"><ha-icon icon="${icon}"></ha-icon>${this._escape(label)}${armed ? ` · ${this._text.atStart}` : ""}</button>`;
+        }
         const active = this._on(key);
-        return `<button class="option ${active ? "active" : ""}" data-toggle="${key}"><ha-icon icon="${icon}"></ha-icon><span><b>${this._escape(label)}</b><small>${active ? this._text.active : this._text.off}</small></span></button>`;
+        return `<button class="chip ${active ? "active" : ""}" data-toggle="${key}" aria-pressed="${active}"><ha-icon icon="${icon}"></ha-icon>${this._escape(label)}</button>`;
       })
       .join("");
-    return buttons ? `<section><label><ha-icon icon="mdi:tune-variant"></ha-icon>${this._text.options}</label><div class="options">${buttons}</div></section>` : "";
+    return buttons ? `<div class="chips" role="group" aria-label="${this._text.options}">${buttons}</div>` : "";
+  }
+
+  _armKey(key) {
+    return `dishwasher-card:armed:${this._entities?.[key] || key}`;
+  }
+
+  _armed(key) {
+    try {
+      return globalThis.localStorage?.getItem(this._armKey(key)) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  _setArmed(key, value) {
+    try {
+      if (value) globalThis.localStorage?.setItem(this._armKey(key), "1");
+      else globalThis.localStorage?.removeItem(this._armKey(key));
+    } catch {
+      // Storage is optional.
+    }
+  }
+
+  // An armed option is switched on as soon as the dishwasher offers it, then forgotten.
+  _applyArmed() {
+    for (const key of ["silence"]) {
+      if (this._armed(key) && this._available(key)) {
+        this._setArmed(key, false);
+        if (!this._on(key)) this._service("switch", "turn_on", { entity_id: this._entities[key] });
+      }
+    }
   }
 
   _maintenance() {
@@ -511,7 +681,7 @@ class DishwasherCard extends HTMLElement {
       ["smartFilter", this._text.smartFilter, "mdi:filter-outline"],
       ["machineCare", this._text.machineCare, "mdi:dishwasher-alert"],
       ["machineCareFilter", this._text.machineCareFilter, "mdi:wrench-clock"],
-      ["checkFilter", this._text.filterSystem, "mdi:filter-alert-outline"],
+      ["checkFilter", this._text.filterSystem, "mdi:filter-cog-outline"],
       ["heaterCalcified", this._text.waterHeater, "mdi:kettle-alert-outline"],
     ];
     const tiles = definitions
@@ -519,29 +689,43 @@ class DishwasherCard extends HTMLElement {
       .map(([key, label, icon]) => ({ key, label, icon, status: this._maintenanceStatus(key) }))
       .filter((tile) => tile.status);
     if (this._available("machineCareRemainingRuns")) {
-      tiles.push({ key: "machineCareRemainingRuns", label: this._text.machineCareRuns, icon: "mdi:counter", status: { label: this._state("machineCareRemainingRuns").state, tone: "good" } });
+      const runs = this._state("machineCareRemainingRuns").state;
+      tiles.push({ key: "machineCareRemainingRuns", label: this._text.machineCareRuns, icon: "mdi:counter", status: { label: runs, tone: Number(runs) <= 0 ? "warning" : "good" } });
+    }
+    // Programmes the machine has started in its life.
+    if (this._available("startCount")) {
+      tiles.push({ key: "startCount", label: this._text.runs, icon: "mdi:dishwasher", status: { label: String(Math.round(Number(this._state("startCount").state))), tone: "good" } });
     }
     if (!tiles.length) return "";
-    const attention = tiles.filter((tile) => tile.status.tone !== "good").length;
-    const summary = attention ? `<span class="mnt-sum ${tiles.some((tile) => tile.status.tone === "bad") ? "bad" : "warning"}">${attention} ${this._text.needAttention}</span>` : `<span class="mnt-sum good">${this._text.allOk}</span>`;
+    // Items that need attention first.
+    const rank = { bad: 0, warning: 1, good: 2 };
+    tiles.sort((x, y) => rank[x.status.tone] - rank[y.status.tone]);
+    const flagged = tiles.filter((tile) => tile.status.tone !== "good");
+    const tone = flagged.some((tile) => tile.status.tone === "bad") ? "bad" : flagged.length ? "warning" : "good";
+    const badge = flagged.length ? `${flagged.length} ${this._text.needAttention}` : this._text.allOk;
     const html = tiles
       .map(({ key, label, icon, status }) => `<button class="mnt-tile ${status.tone}" data-info="${key}" title="${this._escape(`${label}: ${status.label}`)}"><span class="mnt-icon"><ha-icon icon="${icon}"></ha-icon></span><span class="mnt-name">${this._escape(label)}</span><span class="mnt-state">${this._escape(status.label)}</span></button>`)
       .join("");
-    return `<section><label><ha-icon icon="mdi:tools"></ha-icon>${this._text.maintenance}${summary}</label><div class="mnt-grid" style="--mnt-count:${tiles.length}">${html}</div></section>`;
+    return `<section class="mnt" aria-label="${this._text.maintenance}"><div class="mnt-head"><ha-icon icon="mdi:tools"></ha-icon><span>${this._text.maintenance}</span><b class="mnt-badge ${tone}">${badge}</b></div><div class="mnt-grid">${html}</div></section>`;
   }
 
   _actions() {
-    const power = this._available("power") && !this._on("power");
     const stop = Boolean(this._state("stop")) && this._running();
-    if (!power && !stop) return "";
-    return `<footer>${power ? `<button class="action primary" data-action="power"><ha-icon icon="mdi:power"></ha-icon>${this._text.powerOn}</button>` : ""}${stop ? `<button class="action danger" data-action="stop"><ha-icon icon="mdi:stop-circle-outline"></ha-icon>${this._text.stop}</button>` : ""}</footer>`;
+    return stop ? `<footer class="sec"><button class="action danger" data-action="stop"><ha-icon icon="mdi:stop-circle-outline"></ha-icon>${this._text.stop}</button></footer>` : "";
   }
 
   _bind() {
     this.shadowRoot.querySelectorAll("[data-info]").forEach((element) => element.addEventListener("click", () => this._moreInfo(element.dataset.info)));
     this.shadowRoot.querySelectorAll("[data-toggle]").forEach((element) => element.addEventListener("click", () => this._service("homeassistant", "toggle", { entity_id: this._entities[element.dataset.toggle] })));
+    this.shadowRoot.querySelectorAll("[data-arm]").forEach((element) => element.addEventListener("click", () => {
+      this._setArmed(element.dataset.arm, !this._armed(element.dataset.arm));
+      this._render();
+    }));
     this.shadowRoot.querySelectorAll("[data-delay]").forEach((element) => element.addEventListener("click", () => this._service("number", "set_value", { entity_id: this._entities.delay, value: Number(element.dataset.delay) })));
-    this.shadowRoot.querySelector('[data-action="power"]')?.addEventListener("click", () => this._service("switch", "turn_on", { entity_id: this._entities.power }));
+    this.shadowRoot.querySelector('[data-action="start"]')?.addEventListener("click", () => {
+      if (this._available("start")) this._service("button", "press", { entity_id: this._entities.start });
+      else this._service("switch", "turn_on", { entity_id: this._entities.power });
+    });
     this.shadowRoot.querySelector('[data-action="stop"]')?.addEventListener("click", () => {
       if (globalThis.confirm(this._text.confirm)) this._service("button", "press", { entity_id: this._entities.stop });
     });
@@ -564,14 +748,23 @@ class DishwasherCard extends HTMLElement {
 
   _frame(content) {
     return `<style>
-      :host{display:block;container-type:inline-size}ha-card{overflow:hidden}.card{padding:20px;color:var(--primary-text-color)}header{display:flex;justify-content:space-between;gap:16px;margin-bottom:12px}.title{font-size:1.25rem;font-weight:700}.subtitle,.program{color:var(--secondary-text-color);margin-top:3px}.status,.pill{border:0;border-radius:999px;background:var(--secondary-background-color);padding:7px 10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:inherit;white-space:nowrap}.status span{width:7px;height:7px;border-radius:50%;background:currentColor}.good{color:var(--success-color,#43a047)}.bad{color:var(--error-color,#db4437)}.warning{color:var(--warning-color,#f9a825)}.muted{color:var(--secondary-text-color)}
-      .hero{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:20px;padding:4px 0 16px}.visual{width:160px;height:160px;position:relative;display:grid;place-items:center;margin:auto}.visual svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}circle{fill:none;stroke-width:8}.track{stroke:var(--divider-color)}.value{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .4s}.machine{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;background:var(--secondary-background-color);color:var(--accent);position:relative;box-shadow:inset 0 0 0 1px var(--divider-color)}.machine ha-icon{--mdc-icon-size:52px}.running .machine{animation:pulse 2s ease-in-out infinite}.machine i{position:absolute;border:2px solid var(--accent);border-radius:50%;opacity:0;animation:bubble 2.4s ease-in-out infinite}.b1{width:8px;height:8px;left:18px;bottom:15px}.b2{width:5px;height:5px;left:40px;bottom:10px;animation-delay:.7s!important}.b3{width:10px;height:10px;right:17px;bottom:17px;animation-delay:1.3s!important}.percent{position:absolute;bottom:-2px;background:var(--ha-card-background,var(--card-background-color));padding:2px 8px;border-radius:99px;display:flex;gap:4px;align-items:baseline}.percent small{color:var(--secondary-text-color)}.operation{font-size:1.7rem;font-weight:750}.operation.run{color:var(--success-color,#43a047)}.operation.pause,.operation.delayedstart{color:var(--warning-color,#f9a825)}.operation.error{color:var(--error-color,#db4437)}.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}.facts>div{display:flex;gap:8px;align-items:center}.facts ha-icon,section>label ha-icon{color:var(--accent)}.facts span{display:flex;flex-direction:column}.facts small{color:var(--secondary-text-color)}
-      .pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}.pill ha-icon{--mdc-icon-size:17px}section{border-top:1px solid var(--divider-color);padding-top:14px;margin-top:14px}section>label{display:flex;align-items:center;gap:7px;color:var(--secondary-text-color);font-size:.8rem;font-weight:650;margin-bottom:9px}.select{position:relative}.select select{width:100%;appearance:none;border:1px solid var(--divider-color);border-radius:12px;padding:12px 42px 12px 13px;background:var(--secondary-background-color);color:var(--primary-text-color)}.select>ha-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}.segments{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.segments button,.option{border:1px solid var(--divider-color);border-radius:11px;background:var(--secondary-background-color);color:inherit;cursor:pointer}.segments button{padding:9px}.options,.maintenance{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.option,.maintenance-item{border:1px solid var(--divider-color);border-radius:11px;background:var(--secondary-background-color);color:inherit;cursor:pointer;padding:11px;display:flex;align-items:center;gap:10px;text-align:left}.maintenance-item span{display:flex;flex-direction:column}.maintenance-item small{color:var(--secondary-text-color);margin-top:2px}.option{padding:11px;display:flex;align-items:center;gap:10px;text-align:left}.option span{display:flex;flex-direction:column}.option small{color:var(--secondary-text-color);margin-top:2px}.option.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--secondary-background-color))}.option.active ha-icon{color:var(--accent)}footer{display:flex;gap:9px;margin-top:18px}.action{flex:1;border:0;border-radius:12px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;cursor:pointer}.primary{background:var(--accent);color:var(--text-primary-color,#fff)}.danger{background:color-mix(in srgb,var(--error-color,#db4437) 14%,var(--secondary-background-color));color:var(--error-color,#db4437)}.message{min-height:120px;padding:24px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--secondary-text-color)}.error{color:var(--error-color,#db4437)}.spinner{width:24px;height:24px;border:3px solid var(--divider-color);border-top-color:var(--primary-color);border-radius:50%;animation:spin .8s linear infinite}
-      section>label{text-transform:uppercase;letter-spacing:.06em;font-size:.75rem}.segments{display:flex;gap:2px;padding:3px;border:1px solid var(--divider-color);border-radius:999px;background:var(--secondary-background-color)}.segments button{flex:1 1 0;border:0;border-radius:999px;background:transparent;padding:7px 6px;transition:background .15s,box-shadow .18s}.segments button:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 4px 14px rgba(0,0,0,.35)}.select select{cursor:pointer;transition:box-shadow .18s,border-color .18s}.select select:hover:not(:disabled){border-color:color-mix(in srgb,var(--accent) 50%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.3)}.pill,.status{transition:box-shadow .18s,border-color .18s}.pill:hover,.status:hover{box-shadow:0 6px 18px rgba(0,0,0,.3)}.option{border-radius:14px;transition:box-shadow .18s,border-color .18s,transform .1s}.option:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.3);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}.action{border-radius:999px;transition:box-shadow .18s,transform .1s}.action.primary{box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 40%,transparent)}.action:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.35)}
-      .timebar{height:6px;border-radius:999px;background:var(--divider-color);overflow:hidden;margin-top:12px}.timebar i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .6s}
-      .mnt-sum{margin-left:auto;display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500}.mnt-sum::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.mnt-sum.good{color:var(--success-color,#43a047)}.mnt-sum.warning{color:var(--warning-color,#f9a825)}.mnt-sum.bad{color:var(--error-color,#db4437)}.mnt-grid{display:grid;grid-template-columns:repeat(var(--mnt-count,4),minmax(0,1fr));gap:4px}.mnt-tile{--tone:var(--success-color,#43a047);border:1px solid transparent;border-radius:10px;background:var(--secondary-background-color);padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:inherit;font:inherit;min-width:0;transition:box-shadow .18s,transform .1s,border-color .18s}.mnt-tile.warning{--tone:var(--warning-color,#f9a825)}.mnt-tile.bad{--tone:var(--error-color,#db4437)}.mnt-tile:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.3);border-color:color-mix(in srgb,var(--tone) 50%,transparent)}.mnt-icon{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 18%,transparent);color:var(--tone)}.mnt-icon ha-icon{--mdc-icon-size:15px;display:flex}.mnt-name{font-size:.6rem;text-align:center;line-height:1.15;max-width:100%;min-height:2.3em;display:flex;align-items:center;justify-content:center;overflow:hidden;overflow-wrap:anywhere}.mnt-state{font-size:.58rem;font-weight:600;color:var(--tone);text-align:center;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-      @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.04)}}@keyframes bubble{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.8}100%{transform:translateY(-48px) scale(1.15);opacity:0}}
-      @container(max-width:430px){.card{padding:16px}.hero{grid-template-columns:1fr;gap:8px}.visual{width:145px;height:145px}.summary{text-align:center}.operation{font-size:1.45rem}.facts{justify-content:center}.pills{justify-content:center}}@container(max-width:320px){.options,.facts{grid-template-columns:1fr}footer{flex-direction:column}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+      :host{display:block;container-type:inline-size}ha-card{overflow-x:hidden;overflow-y:auto;max-height:680px}.card{padding:14px 16px 14px;color:var(--primary-text-color);display:flex;flex-direction:column;gap:8px}.sec{border-top:1px solid var(--divider-color);padding-top:9px}.sec-head{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;margin-bottom:8px}.sec-head ha-icon{--mdc-icon-size:18px;display:flex;color:var(--secondary-text-color)}
+      .good{color:var(--success-color,#43a047)}.bad{color:var(--error-color,#db4437)}.warning{color:var(--warning-color,#f9a825)}.muted{color:var(--secondary-text-color)}
+      .top{display:flex;align-items:center;justify-content:space-around;gap:14px;padding:2px 0}.top.flip{flex-direction:row-reverse}
+      .machine{width:84px;height:110px;flex:none;display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer}.photo{height:108px;width:auto;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}.dw{height:108px;width:auto;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}.dw-display{fill:#3a3c40}.lit .dw-display{fill:var(--accent)}.machine.offline{opacity:.55}.machine.running .dw-display{animation:blink 1.6s ease-in-out infinite}.machine i{position:absolute;border:2px solid var(--accent);border-radius:50%;opacity:0;animation:bubble 2.4s ease-in-out infinite}.b1{width:8px;height:8px;left:34px;bottom:22px}.b2{width:6px;height:6px;left:50px;bottom:18px;animation-delay:.7s!important}.b3{width:9px;height:9px;right:32px;bottom:24px;animation-delay:1.3s!important}
+      .ring{width:106px;height:106px;flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(135deg)}circle{fill:none;stroke-width:9;stroke-linecap:round}.track{stroke:var(--divider-color)}.value{stroke:var(--accent);transition:stroke-dasharray .4s}.ring .clock{font-size:1.45rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.ring .operation{font-size:.78rem;font-weight:600;color:var(--secondary-text-color)}.ring .pct{position:absolute;bottom:4px;font-size:.75rem;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+      .stats{flex:1;min-width:0;max-width:150px;display:flex;flex-direction:column;gap:6px}.stat{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:grid;grid-template-columns:18px 1fr auto;align-items:center;column-gap:6px;row-gap:3px;text-align:start}.stat ha-icon{--mdc-icon-size:16px;display:flex;color:var(--secondary-text-color)}.stat span{font-size:.78rem;color:var(--secondary-text-color)}.stat b{font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}.stat .bar{grid-column:2/4;height:4px;border-radius:999px;background:var(--divider-color);overflow:hidden;display:block}.stat .bar i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+      .operation.run{color:var(--success-color,#43a047)!important}.operation.pause,.operation.delayedstart{color:var(--warning-color,#f9a825)!important}.operation.error{color:var(--error-color,#db4437)!important}
+      .status{display:flex;flex-wrap:wrap;gap:6px}.pill{border:0;border-radius:999px;background:color-mix(in srgb,currentColor 12%,var(--secondary-background-color));font:inherit;font-size:.85rem;padding:6px 12px 6px 9px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:box-shadow .18s}.pill ha-icon{--mdc-icon-size:17px;display:flex}.pill:hover{box-shadow:0 6px 18px rgba(0,0,0,.3)}.pill .dot{width:8px;height:8px;border-radius:50%;background:currentColor}.head{display:flex;align-items:center;gap:10px}.name{flex:1;display:flex;flex-direction:column;min-width:0}.badge{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;overflow:hidden;background:var(--accent);color:var(--text-primary-color,#fff);font-size:.6rem;font-weight:800;letter-spacing:.03em;box-shadow:0 4px 12px rgba(0,0,0,.25)}.badge.img{background:#fff}.badge img{width:100%;height:100%;object-fit:contain;display:block}.name b{font-size:1.05rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.name small{font-size:.8rem;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.select{position:relative}.select select{color-scheme:var(--dw-scheme,normal);width:100%;height:36px;appearance:none;border:1px solid var(--divider-color);border-radius:999px;padding:0 34px 0 14px;background:var(--secondary-background-color);color:var(--primary-text-color);font:inherit;cursor:pointer}.select option{background:var(--dropdown-background-color,var(--primary-background-color,#1c1c1c));color:var(--dropdown-text-color,var(--primary-text-color))}.select select:disabled{opacity:.6;cursor:default}.select>ha-icon{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;--mdc-icon-size:20px}
+      .segments{display:flex;gap:2px;padding:3px;height:36px;box-sizing:border-box;border:1px solid var(--divider-color);border-radius:999px;background:var(--secondary-background-color)}.segments button{flex:1 1 0;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer;transition:background .15s}.segments button:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+      .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--divider-color);border-radius:999px;background:var(--secondary-background-color);color:inherit;font:inherit;font-size:.85rem;padding:5px 11px 5px 8px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:box-shadow .18s,border-color .18s}.chip ha-icon{--mdc-icon-size:16px;display:flex;color:var(--secondary-text-color)}.chip:hover{box-shadow:0 6px 18px rgba(0,0,0,.3)}.chip.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--secondary-background-color))}.chip.active ha-icon{color:var(--accent)}.chip.armed{border-style:dashed}.chip:disabled{opacity:.45;cursor:default;box-shadow:none}
+      .mnt{border-top:1px solid var(--divider-color);padding-top:10px}.mnt-head{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;margin-bottom:8px}.mnt-head>ha-icon{--mdc-icon-size:18px;display:flex;color:var(--secondary-text-color)}.mnt-head span{flex:1}.mnt-badge{font-size:.75rem;font-weight:600;border-radius:999px;padding:2px 9px;background:color-mix(in srgb,currentColor 14%,transparent)}
+      .mnt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:5px}.mnt-tile{--tone:var(--success-color,#43a047);min-height:56px;border:1px solid transparent;border-radius:12px;background:var(--secondary-background-color);padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:inherit;font:inherit;min-width:0}.mnt-tile.warning{--tone:var(--warning-color,#f9a825);border-color:color-mix(in srgb,var(--tone) 45%,transparent)}.mnt-tile.bad{--tone:var(--error-color,#db4437);border-color:color-mix(in srgb,var(--tone) 45%,transparent)}.mnt-icon{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 18%,transparent);color:var(--tone)}.mnt-icon ha-icon{--mdc-icon-size:16px;display:flex}.mnt-name{font-size:.68rem;line-height:1.15;text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mnt-state{font-size:.64rem;font-weight:600;color:var(--tone);text-align:center;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+      footer{display:flex}.action{flex:1;border:0;border-radius:999px;min-height:40px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;cursor:pointer}.action.start{background:var(--accent);color:var(--text-primary-color,#fff);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 40%,transparent)}.action ha-icon{--mdc-icon-size:20px;display:flex}.danger{background:color-mix(in srgb,var(--error-color,#db4437) 14%,var(--secondary-background-color));color:var(--error-color,#db4437)}
+      .message{min-height:120px;padding:24px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--secondary-text-color)}.error{color:var(--error-color,#db4437)}.spinner{width:24px;height:24px;border:3px solid var(--divider-color);border-top-color:var(--primary-color);border-radius:50%;animation:spin .8s linear infinite}
+      @keyframes spin{to{transform:rotate(360deg)}}@keyframes blink{50%{opacity:.35}}@keyframes bubble{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.8}100%{transform:translateY(-40px) scale(1.15);opacity:0}}
+      @container(max-width:300px){.controls{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
     </style><ha-card>${content}</ha-card>`;
   }
 }
@@ -579,16 +772,16 @@ class DishwasherCard extends HTMLElement {
 if (!customElements.get("dishwasher-card")) customElements.define("dishwasher-card", DishwasherCard);
 
 const EDITOR_TEXT = {
-  de: { device_id: "Gerät", title: "Titel", accent_color: "Akzentfarbe (CSS, z. B. #1976d2)", show_program: "Programm anzeigen", show_delay: "Startverzögerung anzeigen", show_options: "Optionen anzeigen", show_maintenance: "Wartung anzeigen", entities: "Entitäten (leer = automatisch vom Gerät)" },
-  en: { device_id: "Device", title: "Title", accent_color: "Accent colour (CSS, e.g. #1976d2)", show_program: "Show programme", show_delay: "Show start delay", show_options: "Show options", show_maintenance: "Show maintenance", entities: "Entities (empty = found on the device)" },
+  de: { device_id: "Gerät", title: "Titel", accent_color: "Akzentfarbe (CSS, z. B. #1976d2)", show_program: "Programm anzeigen", show_delay: "Startverzögerung anzeigen", show_options: "Optionen anzeigen", show_maintenance: "Wartung anzeigen", icon_position: "Geschirrspüler-Symbol", logo: "Logo des Herstellers (Bild-URL)", image: "Foto des Geschirrspülers (Bild-URL)", left: "Links", right: "Rechts", entities: "Entitäten (leer = automatisch vom Gerät)" },
+  en: { device_id: "Device", title: "Title", accent_color: "Accent colour (CSS, e.g. #1976d2)", show_program: "Show programme", show_delay: "Show start delay", show_options: "Show options", show_maintenance: "Show maintenance", icon_position: "Dishwasher icon", logo: "Maker's logo (image URL)", image: "Photo of the dishwasher (image URL)", left: "Left", right: "Right", entities: "Entities (empty = found on the device)" },
 };
 const ENTITY_DOMAINS = {
   connectivity: "binary_sensor", remoteStart: ["binary_sensor", "switch"], door: ["binary_sensor", "sensor"], operation: "sensor",
   finish: "sensor", remainingTime: "sensor", progress: "sensor", activeProgram: "sensor", selectedProgram: "select",
   delay: "number", halfLoad: "switch", hygiene: "switch", intensiveZone: "switch", power: "switch", silence: "switch",
-  varioSpeed: "switch", extraDry: "switch", stop: "button", salt: ["sensor", "binary_sensor"], rinseAid: ["sensor", "binary_sensor"],
+  varioSpeed: "switch", extraDry: "switch", stop: "button", start: "button", salt: ["sensor", "binary_sensor"], rinseAid: ["sensor", "binary_sensor"],
   machineCareRemainingRuns: "sensor", machineCare: ["sensor", "binary_sensor"], smartFilter: ["sensor", "binary_sensor"],
-  machineCareFilter: ["sensor", "binary_sensor"], checkFilter: ["sensor", "binary_sensor"], heaterCalcified: ["sensor", "binary_sensor"],
+  machineCareFilter: ["sensor", "binary_sensor"], checkFilter: ["sensor", "binary_sensor"], heaterCalcified: ["sensor", "binary_sensor"], waterForecast: "sensor", energyForecast: "sensor", startCount: "sensor",
 };
 const editorLabel = (key) => key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 
@@ -613,15 +806,24 @@ class DishwasherCardEditor extends HTMLElement {
     return [
       { name: "device_id", selector: { device: { filter: [{ integration: "home_connect" }, { integration: "homeconnect_ws" }] } } },
       { name: "title", selector: { text: {} } },
+      { name: "logo", selector: { text: {} } },
+      { name: "image", selector: { text: {} } },
       { name: "accent_color", selector: { text: {} } },
+      { name: "icon_position", selector: { select: { mode: "dropdown", options: [{ value: "left", label: this._text.left }, { value: "right", label: this._text.right }] } } },
       { type: "grid", name: "", schema: ["show_program", "show_delay", "show_options", "show_maintenance"].map((name) => ({ name, selector: { boolean: {} } })) },
-      { type: "expandable", name: "entities", title: this._text.entities, schema: Object.keys(SUFFIXES).map((name) => ({ name, selector: { entity: { domain: ENTITY_DOMAINS[name] } } })) },
+      { type: "expandable", name: "entities", title: this._text.entities, schema: Object.keys(SUFFIXES).map((name) => ({ name, selector: { entity: { domain: ENTITY_DOMAINS[name], ...(this._deviceEntities().length ? { include_entities: this._deviceEntities() } : {}) } } })) },
     ];
+  }
+
+  _deviceEntities() {
+    const device = this._config?.device_id;
+    if (!device || !this._hass?.entities) return [];
+    return Object.values(this._hass.entities).filter((entry) => entry.device_id === device).map((entry) => entry.entity_id);
   }
 
   _changed(value) {
     const config = { ...this._config, ...value };
-    for (const key of ["device_id", "title", "accent_color"]) if (config[key] === "" || config[key] == null) delete config[key];
+    for (const key of ["device_id", "title", "accent_color", "logo", "image"]) if (config[key] === "" || config[key] == null) delete config[key];
     const entities = Object.fromEntries(Object.entries(value.entities || {}).filter(([, id]) => id));
     if (Object.keys(entities).length) config.entities = entities;
     else delete config.entities;
