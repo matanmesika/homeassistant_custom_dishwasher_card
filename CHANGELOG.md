@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 — 2026-11-30
+
+### Patch Changes
+
+- **Hover and press:** buttons react like the other cards on the dashboard. Pills, option chips, stats and maintenance tiles get a soft shadow with a thin accent ring on hover; Start (and Stop) glow in their colour; every button presses in slightly when clicked.
+
 ## 0.5.1 — 2026-11-29
 
 ### Patch Changes
