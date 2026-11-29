@@ -1,5 +1,5 @@
 // x-release-please-start-version
-const VERSION = "0.5.1";
+const VERSION = "0.5.2";
 // x-release-please-end
 
 const SUFFIXES = {
@@ -764,6 +764,12 @@ class DishwasherCard extends HTMLElement {
       footer{display:flex}.action{flex:1;border:0;border-radius:999px;min-height:40px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;cursor:pointer}.action.start{background:var(--accent);color:var(--text-primary-color,#fff);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 40%,transparent)}.action ha-icon{--mdc-icon-size:20px;display:flex}.danger{background:color-mix(in srgb,var(--error-color,#db4437) 14%,var(--secondary-background-color));color:var(--error-color,#db4437)}
       .message{min-height:120px;padding:24px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--secondary-text-color)}.error{color:var(--error-color,#db4437)}.spinner{width:24px;height:24px;border:3px solid var(--divider-color);border-top-color:var(--primary-color);border-radius:50%;animation:spin .8s linear infinite}
       @keyframes spin{to{transform:rotate(360deg)}}@keyframes blink{50%{opacity:.35}}@keyframes bubble{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.8}100%{transform:translateY(-40px) scale(1.15);opacity:0}}
+      /* Hover and press as on the JBL card: a soft shadow with a thin accent ring on hover, a stronger glow on Start and Stop, a small press on click. */
+      .action,.pill,.chip,.stat,.mnt-tile,.seg button{transition:box-shadow .16s,background .12s,color .12s,border-color .16s,transform .1s}
+      .pill:not(:disabled):hover,.chip:not(:disabled):hover,.stat:hover,.mnt-tile:hover,.action:not(:disabled):hover{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+      .chip.active:not(:disabled){box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent)}.chip.active:not(:disabled):hover{box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 50%,transparent)}
+      .action.start:not(:disabled):hover{box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 70%,transparent)}.danger:not(:disabled):hover{box-shadow:0 8px 26px color-mix(in srgb,var(--error-color,#db4437) 55%,transparent)}
+      .action:not(:disabled):active,.pill:not(:disabled):active,.chip:not(:disabled):active,.seg button:not(:disabled):active,.mnt-tile:active{transform:scale(.96)}
       @container(max-width:300px){.controls{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
     </style><ha-card>${content}</ha-card>`;
   }
