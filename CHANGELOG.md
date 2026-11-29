@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 — 2026-11-29
+
+First release of this maintained fork of derliebemarcus/homeassistant_custom_dishwasher_card (0.4.2).
+
+### Minor Changes
+
+- **Home Connect Local:** entities from the Home Connect Local (`homeconnect_ws`) integration are found on the device as well as the built-in Home Connect ones, including writable options.
+- **Maintenance:** optional (`show_maintenance: true`) — salt, rinse aid, smart filter, Machine Care, Machine Care & filter, filter system, water heater and runs until Machine Care, as one compact row of state-coloured tiles with an attention summary.
+- **Running programme:** running time, remaining and total programme time with a thin time bar while a programme runs.
+- **Start delay** presets as a segmented bar; hover shadows.
+- **Visual card editor:** pick the dishwasher device, title, accent colour and which sections to show, and optionally override any single entity. Entities set by hand now override the ones found on the device instead of turning device discovery off.
+
 ## 0.4.2
 
 ### Patch Changes
