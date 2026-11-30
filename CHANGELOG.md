@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5 — 2026-11-30
+
+### Patch Changes
+
+- **Main button follows the dishwasher:** while a programme runs it is filled with the accent colour and glows, and shows the state (Running, Paused, Delayed start); tapping it opens the operation state. While the dishwasher is idle it stays a thin outline (Power on / Start). Both light up on hover.
+
 ## 0.5.4 — 2026-11-30
 
 ### Patch Changes
