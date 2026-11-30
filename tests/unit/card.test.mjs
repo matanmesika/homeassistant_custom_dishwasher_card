@@ -401,16 +401,21 @@ test("shows running time, total and a time bar while a programme runs", () => {
   assert.equal(createCard({ language: "en-US", entities, states })._timing(), null);
 });
 
-test("shows the maker's logo when configured, else its name on a badge", () => {
+test("shows the maker's logo shipped with the card or configured, else its name on a badge", () => {
   const card = createCard({ language: "en-US", entities: { operation: "sensor.dishwasher_operation_state" }, states: { "sensor.dishwasher_operation_state": entityState("ready") } });
   card._config.device_id = "dev";
   card._hass.devices = { dev: { manufacturer: "Bosch", model: "Dishwasher" } };
-  assert.match(card._badge(), /class="badge"[^>]*>BOSCH</);
+  assert.match(card._badge(), /<span class="badge img"><img src="data:image\/webp;base64,[^"]+" alt="Bosch">/);
+  card._hass.devices.dev.manufacturer = "Miele";
+  assert.match(card._badge(), /class="badge"[^>]*>MIELE</);
+  card._config.logo = "none";
+  assert.equal(card._badge(), "");
+  card._hass.devices.dev.manufacturer = "Bosch";
   card._config.logo = "/local/logos/bosch.webp";
   assert.match(card._badge(), /<img src="\/local\/logos\/bosch.webp" alt="Bosch">/);
 });
 
-test("shows water and energy forecasts with bars and the run count", () => {
+test("shows water and energy forecasts with bars, without the run count", () => {
   const entities = { waterForecast: "sensor.dishwasher_water_forecast", energyForecast: "sensor.dishwasher_energy_forecast", startCount: "sensor.dishwasher_start_count" };
   const states = {
     "sensor.dishwasher_water_forecast": entityState("50.0", { unit_of_measurement: "%" }),
@@ -420,5 +425,13 @@ test("shows water and energy forecasts with bars and the run count", () => {
   const html = createCard({ language: "en-US", entities, states })._stats();
   assert.match(html, /Water<\/span><b>50%<\/b><i class="bar"><i style="width:50%">/);
   assert.match(html, /Energy<\/span><b>55%<\/b>/);
-  assert.doesNotMatch(html, /Runs/, "the run count is in the maintenance panel");
+  assert.doesNotMatch(html, /Runs/, "no run count with the stats");
+});
+
+test("maintenance has no run-count tile", () => {
+  const entities = { startCount: "sensor.dishwasher_start_count", machineCareRemainingRuns: "sensor.dishwasher_machinecare_remaining_runs" };
+  const states = { "sensor.dishwasher_start_count": entityState("162"), "sensor.dishwasher_machinecare_remaining_runs": entityState("28") };
+  const html = createCard({ language: "en-US", entities, states, config: { show_maintenance: true } })._maintenance();
+  assert.match(html, /Runs until Machine Care/);
+  assert.doesNotMatch(html, /startCount|>162</);
 });
