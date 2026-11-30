@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.3 — 2026-11-30
+
+### Patch Changes
+
+- **Logo:** the Bosch logo ships inside the card and shows for Bosch dishwashers without a `logo` setting or an image file on Home Assistant. `logo: none` hides it and `logo: <url>` shows another logo; other makers still get their name on a coloured badge.
+- **Maintenance:** the run count tile is gone; *Runs until Machine Care* stays.
+
 ## 0.5.2 — 2026-11-30
 
 ### Patch Changes
