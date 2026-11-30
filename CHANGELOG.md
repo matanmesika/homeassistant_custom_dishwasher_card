@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4 — 2026-11-30
+
+### Patch Changes
+
+- **Start / Power on button:** a thin outline in the accent colour instead of a filled, glowing button, so it no longer glows all the time while the dishwasher is idle. It still lights up on hover.
+
 ## 0.5.3 — 2026-11-30
 
 ### Patch Changes
