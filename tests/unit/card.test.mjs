@@ -443,3 +443,19 @@ test("the Start / Power on button is an outline, not a filled glowing button, wh
   assert.match(css, /\.action\.start\{background:transparent;color:var\(--accent\);border:1px solid/);
   assert.doesNotMatch(css, /\.action\.start\{background:var\(--accent\)/);
 });
+
+test("while a programme runs the button is filled with the accent colour and shows the state; idle it is an outline", () => {
+  const entities = { operation: "sensor.dishwasher_operation_state", start: "button.dishwasher_start" };
+  const states = { "sensor.dishwasher_operation_state": entityState("run"), "button.dishwasher_start": entityState("2026-11-30T08:00:00+00:00") };
+  const card = createCard({ language: "en-US", entities, states });
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /<button class="action start on" data-info="operation"><ha-icon icon="mdi:dishwasher"><\/ha-icon>Running<\/button>/);
+  assert.doesNotMatch(html, /data-action="start"/);
+  assert.match(html, /\.action\.start\.on\{background:var\(--accent\)/);
+
+  states["sensor.dishwasher_operation_state"] = entityState("ready");
+  const idle = createCard({ language: "en-US", entities, states });
+  idle._render();
+  assert.match(idle.shadowRoot.innerHTML, /<button class="action start" data-action="start">/);
+});
