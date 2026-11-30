@@ -435,3 +435,11 @@ test("maintenance has no run-count tile", () => {
   assert.match(html, /Runs until Machine Care/);
   assert.doesNotMatch(html, /startCount|>162</);
 });
+
+test("the Start / Power on button is an outline, not a filled glowing button, while the dishwasher is idle", () => {
+  const card = createCard({ language: "en-US" });
+  card._render();
+  const css = card.shadowRoot.innerHTML;
+  assert.match(css, /\.action\.start\{background:transparent;color:var\(--accent\);border:1px solid/);
+  assert.doesNotMatch(css, /\.action\.start\{background:var\(--accent\)/);
+});
