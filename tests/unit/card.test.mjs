@@ -320,7 +320,7 @@ test("renders Home Connect Local maintenance statuses only when enabled", () => 
   assert.match(html, /Maintenance/);
   assert.match(html, /Refill soon/);
   assert.match(html, /Clean filter/);
-  assert.match(html, />28</);
+  assert.match(html, />28 runs left</);
 });
 
 test("hides options the dishwasher cannot use right now, but lets Silence on demand be armed", () => {
@@ -371,7 +371,7 @@ test("puts maintenance items that need attention first, under a summary badge", 
   const card = createCard({ language: "en-US", entities, states, config: { show_maintenance: true } });
   const html = card._maintenance();
   assert.match(html, /mnt-badge bad">1 need attention</);
-  assert.match(html, /mnt-grid"><button class="mnt-tile bad" data-info="salt"/);
+  assert.match(html, /mnt-grid"[^>]*><button class="mnt-tile bad" data-info="salt"/);
   assert.match(html, /mnt-tile good" data-info="rinseAid"/);
   assert.match(html, /1 need attention/);
 
@@ -432,8 +432,60 @@ test("maintenance has no run-count tile", () => {
   const entities = { startCount: "sensor.dishwasher_start_count", machineCareRemainingRuns: "sensor.dishwasher_machinecare_remaining_runs" };
   const states = { "sensor.dishwasher_start_count": entityState("162"), "sensor.dishwasher_machinecare_remaining_runs": entityState("28") };
   const html = createCard({ language: "en-US", entities, states, config: { show_maintenance: true } })._maintenance();
-  assert.match(html, /Runs until Machine Care/);
+  assert.match(html, /data-info="machineCareRemainingRuns"[^>]*title="Machine Care: 28 runs left"/);
   assert.doesNotMatch(html, /startCount|>162</);
+});
+
+test("merges the maintenance entities that report the same job into one tile each", () => {
+  // The real set a Bosch dishwasher exposes through Home Connect: 7 maintenance entities.
+  const entities = {
+    salt: "sensor.dishwasher_salt",
+    rinseAid: "sensor.dishwasher_rinse_aid",
+    smartFilter: "binary_sensor.dishwasher_smart_filter_cleaning",
+    machineCare: "binary_sensor.dishwasher_machine_care",
+    machineCareFilter: "binary_sensor.dishwasher_machinecare_and_filter",
+    checkFilter: "binary_sensor.dishwasher_check_filter_system",
+    heaterCalcified: "binary_sensor.dishwasher_water_heater_calcified",
+    machineCareRemainingRuns: "sensor.dishwasher_machinecare_remaining_runs",
+  };
+  const states = {
+    "sensor.dishwasher_salt": entityState("full"),
+    "sensor.dishwasher_rinse_aid": entityState("full"),
+    "binary_sensor.dishwasher_smart_filter_cleaning": entityState("off"),
+    "binary_sensor.dishwasher_machine_care": entityState("off"),
+    "binary_sensor.dishwasher_machinecare_and_filter": entityState("off"),
+    "binary_sensor.dishwasher_check_filter_system": entityState("off"),
+    "binary_sensor.dishwasher_water_heater_calcified": entityState("off"),
+    "sensor.dishwasher_machinecare_remaining_runs": entityState("30"),
+  };
+  const card = createCard({ language: "en-US", entities, states, config: { show_maintenance: true } });
+  const html = card._maintenance();
+  const tiles = html.match(/class="mnt-tile/g) || [];
+  assert.equal(tiles.length, 5, "salt, rinse aid, machine care, filter, water heater");
+  assert.equal((html.match(/mnt-name">Machine Care</g) || []).length, 1);
+  assert.equal((html.match(/mnt-name">Filter</g) || []).length, 1);
+  assert.match(html, /mnt-state">30 runs left</);
+  assert.match(html, /--mnt-cols:5;--mnt-cols-narrow:3/);
+  assert.match(html, /All OK/);
+
+  // A reminder from either filter entity flags the single filter tile; the merged tile opens that entity.
+  states["binary_sensor.dishwasher_check_filter_system"] = entityState("on");
+  states["binary_sensor.dishwasher_machinecare_and_filter"] = entityState("on");
+  const flagged = createCard({ language: "en-US", entities, states, config: { show_maintenance: true } })._maintenance();
+  assert.match(flagged, /mnt-badge warning">2 need attention</);
+  assert.match(flagged, /class="mnt-tile warning" data-info="machineCareFilter"[^>]*title="Machine Care: Maintenance needed"/);
+  assert.match(flagged, /class="mnt-tile warning" data-info="checkFilter"[^>]*title="Filter: Check filter"/);
+});
+
+test("the maintenance row sizes its columns to the number of tiles", () => {
+  const entities = { salt: "sensor.dishwasher_salt", rinseAid: "sensor.dishwasher_rinse_aid" };
+  const states = { "sensor.dishwasher_salt": entityState("full"), "sensor.dishwasher_rinse_aid": entityState("full") };
+  const card = createCard({ language: "en-US", entities, states, config: { show_maintenance: true } });
+  assert.match(card._maintenance(), /--mnt-cols:2;--mnt-cols-narrow:2/);
+  card._render();
+  const css = card.shadowRoot.innerHTML;
+  assert.match(css, /\.mnt-grid\{display:grid;grid-template-columns:repeat\(var\(--mnt-cols,4\),minmax\(0,1fr\)\)/);
+  assert.match(css, /@container\(max-width:340px\)\{\.mnt-grid\{grid-template-columns:repeat\(var\(--mnt-cols-narrow,2\),minmax\(0,1fr\)\)\}\}/);
 });
 
 test("the Start / Power on button is an outline, not a filled glowing button, while the dishwasher is idle", () => {
