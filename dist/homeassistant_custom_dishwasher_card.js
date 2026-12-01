@@ -1,5 +1,5 @@
 // x-release-please-start-version
-const VERSION = "0.6.0";
+const VERSION = "0.6.1";
 // Brand logos shipped with the card, chosen by the device's manufacturer (logo: none hides it, logo: <url> overrides).
 const BRAND_LOGOS = {
   bosch: "data:image/webp;base64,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",
@@ -115,7 +115,8 @@ const TEXT = {
     remaining: "Restzeit",
     elapsed: "Läuft seit",
     total: "Gesamt",
-    machineCareRuns: "Spülgänge bis Machine Care",
+    runsLeft: "Noch {n} Spülgänge",
+    filter: "Filter",
     refillSoon: "Bald nachfüllen",
     refillNeeded: "Nachfüllen",
     ok: "OK",
@@ -133,7 +134,6 @@ const TEXT = {
     smartFilter: "Smart Filter",
     machineCare: "Machine Care",
     machineCareFilter: "Machine Care & Filter",
-    filterSystem: "Filtersystem",
     waterHeater: "Wassererhitzer",
   },
   en: {
@@ -181,7 +181,8 @@ const TEXT = {
     remaining: "Remaining",
     elapsed: "Running for",
     total: "Total",
-    machineCareRuns: "Runs until Machine Care",
+    runsLeft: "{n} runs left",
+    filter: "Filter",
     refillSoon: "Refill soon",
     refillNeeded: "Refill needed",
     ok: "OK",
@@ -199,7 +200,6 @@ const TEXT = {
     smartFilter: "Smart Filter",
     machineCare: "Machine Care",
     machineCareFilter: "Machine Care & Filter",
-    filterSystem: "Filter System",
     waterHeater: "Water Heater",
   },
 };
@@ -693,34 +693,51 @@ class DishwasherCard extends HTMLElement {
 
   _maintenance() {
     if (!this._config.show_maintenance) return "";
-    const definitions = [
-      ["salt", this._text.salt, "mdi:shaker-outline"],
-      ["rinseAid", this._text.rinseAid, "mdi:bottle-tonic-outline"],
-      ["smartFilter", this._text.smartFilter, "mdi:filter-outline"],
-      ["machineCare", this._text.machineCare, "mdi:dishwasher-alert"],
-      ["machineCareFilter", this._text.machineCareFilter, "mdi:wrench-clock"],
-      ["checkFilter", this._text.filterSystem, "mdi:filter-cog-outline"],
-      ["heaterCalcified", this._text.waterHeater, "mdi:kettle-alert-outline"],
+    const t = this._text;
+    // One tile per job. Home Connect reports some jobs through several entities (Machine Care has its own
+    // reminder, a combined "Machine Care & Filter" reminder and a run counter; the filter has the Smart Filter
+    // and the Check Filter System reminders), so those are merged into one tile instead of repeating it.
+    const groups = [
+      { key: "salt", keys: ["salt"], label: t.salt, icon: "mdi:shaker-outline" },
+      { key: "rinseAid", keys: ["rinseAid"], label: t.rinseAid, icon: "mdi:bottle-tonic-outline" },
+      { key: "machineCare", keys: ["machineCare", "machineCareFilter"], runs: "machineCareRemainingRuns", label: t.machineCare, icon: "mdi:dishwasher-alert" },
+      { key: "filter", keys: ["smartFilter", "checkFilter"], label: t.filter, icon: "mdi:filter-outline" },
+      { key: "heaterCalcified", keys: ["heaterCalcified"], label: t.waterHeater, icon: "mdi:kettle-alert-outline" },
     ];
-    const tiles = definitions
-      .filter(([key]) => this._available(key))
-      .map(([key, label, icon]) => ({ key, label, icon, status: this._maintenanceStatus(key) }))
-      .filter((tile) => tile.status);
-    if (this._available("machineCareRemainingRuns")) {
-      const runs = this._state("machineCareRemainingRuns").state;
-      tiles.push({ key: "machineCareRemainingRuns", label: this._text.machineCareRuns, icon: "mdi:counter", status: { label: runs, tone: Number(runs) <= 0 ? "warning" : "good" } });
+    const rank = { bad: 0, warning: 1, good: 2 };
+    const tiles = [];
+    for (const group of groups) {
+      const found = group.keys
+        .filter((key) => this._available(key))
+        .map((key) => ({ key, status: this._maintenanceStatus(key) }))
+        .filter((item) => item.status)
+        .sort((x, y) => rank[x.status.tone] - rank[y.status.tone]);
+      const runs = group.runs && this._available(group.runs) ? Number(this._state(group.runs).state) : NaN;
+      if (!found.length && !Number.isFinite(runs)) continue;
+      let info = found[0]?.key;
+      let status = found[0]?.status;
+      if (!status || status.tone === "good") {
+        if (Number.isFinite(runs)) {
+          info = group.runs;
+          status = { label: t.runsLeft.replace("{n}", runs), tone: runs <= 0 ? "warning" : "good" };
+        }
+      }
+      tiles.push({ key: info, label: group.label, icon: group.icon, status });
     }
     if (!tiles.length) return "";
     // Items that need attention first.
-    const rank = { bad: 0, warning: 1, good: 2 };
     tiles.sort((x, y) => rank[x.status.tone] - rank[y.status.tone]);
     const flagged = tiles.filter((tile) => tile.status.tone !== "good");
     const tone = flagged.some((tile) => tile.status.tone === "bad") ? "bad" : flagged.length ? "warning" : "good";
-    const badge = flagged.length ? `${flagged.length} ${this._text.needAttention}` : this._text.allOk;
+    const badge = flagged.length ? `${flagged.length} ${t.needAttention}` : t.allOk;
     const html = tiles
       .map(({ key, label, icon, status }) => `<button class="mnt-tile ${status.tone}" data-info="${key}" title="${this._escape(`${label}: ${status.label}`)}"><span class="mnt-icon"><ha-icon icon="${icon}"></ha-icon></span><span class="mnt-name">${this._escape(label)}</span><span class="mnt-state">${this._escape(status.label)}</span></button>`)
       .join("");
-    return `<section class="mnt" aria-label="${this._text.maintenance}"><div class="mnt-head"><ha-icon icon="mdi:tools"></ha-icon><span>${this._text.maintenance}</span><b class="mnt-badge ${tone}">${badge}</b></div><div class="mnt-grid">${html}</div></section>`;
+    // The row splits its width evenly between the tiles it has; on a narrow card more than three tiles
+    // wrap into two balanced rows, so tiles never get squeezed past the card's width.
+    const columns = tiles.length;
+    const narrow = columns > 3 ? Math.ceil(columns / 2) : columns;
+    return `<section class="mnt" aria-label="${t.maintenance}"><div class="mnt-head"><ha-icon icon="mdi:tools"></ha-icon><span>${t.maintenance}</span><b class="mnt-badge ${tone}">${badge}</b></div><div class="mnt-grid" style="--mnt-cols:${columns};--mnt-cols-narrow:${narrow}">${html}</div></section>`;
   }
 
   _actions() {
@@ -774,7 +791,7 @@ class DishwasherCard extends HTMLElement {
       .segments{display:flex;gap:2px;padding:3px;height:36px;box-sizing:border-box;border:1px solid var(--divider-color);border-radius:999px;background:var(--secondary-background-color)}.segments button{flex:1 1 0;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer;transition:background .15s}.segments button:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
       .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--divider-color);border-radius:999px;background:var(--secondary-background-color);color:inherit;font:inherit;font-size:.85rem;padding:5px 11px 5px 8px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:box-shadow .18s,border-color .18s}.chip ha-icon{--mdc-icon-size:16px;display:flex;color:var(--secondary-text-color)}.chip:hover{box-shadow:0 6px 18px rgba(0,0,0,.3)}.chip.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--secondary-background-color))}.chip.active ha-icon{color:var(--accent)}.chip.armed{border-style:dashed}.chip:disabled{opacity:.45;cursor:default;box-shadow:none}
       .mnt{border-top:1px solid var(--divider-color);padding-top:10px}.mnt-head{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;margin-bottom:8px}.mnt-head>ha-icon{--mdc-icon-size:18px;display:flex;color:var(--secondary-text-color)}.mnt-head span{flex:1}.mnt-badge{font-size:.75rem;font-weight:600;border-radius:999px;padding:2px 9px;background:color-mix(in srgb,currentColor 14%,transparent)}
-      .mnt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:5px}.mnt-tile{--tone:var(--success-color,#43a047);min-height:56px;border:1px solid transparent;border-radius:12px;background:var(--secondary-background-color);padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:inherit;font:inherit;min-width:0}.mnt-tile.warning{--tone:var(--warning-color,#f9a825);border-color:color-mix(in srgb,var(--tone) 45%,transparent)}.mnt-tile.bad{--tone:var(--error-color,#db4437);border-color:color-mix(in srgb,var(--tone) 45%,transparent)}.mnt-icon{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 18%,transparent);color:var(--tone)}.mnt-icon ha-icon{--mdc-icon-size:16px;display:flex}.mnt-name{font-size:.68rem;line-height:1.15;text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mnt-state{font-size:.64rem;font-weight:600;color:var(--tone);text-align:center;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+      .mnt-grid{display:grid;grid-template-columns:repeat(var(--mnt-cols,4),minmax(0,1fr));gap:5px}.mnt-tile{--tone:var(--success-color,#43a047);min-height:56px;border:1px solid transparent;border-radius:12px;background:var(--secondary-background-color);padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:inherit;font:inherit;min-width:0}.mnt-tile.warning{--tone:var(--warning-color,#f9a825);border-color:color-mix(in srgb,var(--tone) 45%,transparent)}.mnt-tile.bad{--tone:var(--error-color,#db4437);border-color:color-mix(in srgb,var(--tone) 45%,transparent)}.mnt-icon{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 18%,transparent);color:var(--tone)}.mnt-icon ha-icon{--mdc-icon-size:16px;display:flex}.mnt-name{font-size:.68rem;line-height:1.15;text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mnt-state{font-size:.64rem;font-weight:600;color:var(--tone);text-align:center;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
       footer{display:flex}.action{flex:1;border:0;border-radius:999px;min-height:40px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;cursor:pointer}.action.start{background:transparent;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:none}.action ha-icon{--mdc-icon-size:20px;display:flex}.danger{background:color-mix(in srgb,var(--error-color,#db4437) 14%,var(--secondary-background-color));color:var(--error-color,#db4437)}
       .message{min-height:120px;padding:24px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--secondary-text-color)}.error{color:var(--error-color,#db4437)}.spinner{width:24px;height:24px;border:3px solid var(--divider-color);border-top-color:var(--primary-color);border-radius:50%;animation:spin .8s linear infinite}
       @keyframes spin{to{transform:rotate(360deg)}}@keyframes blink{50%{opacity:.35}}@keyframes bubble{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.8}100%{transform:translateY(-40px) scale(1.15);opacity:0}}
@@ -784,7 +801,7 @@ class DishwasherCard extends HTMLElement {
       .chip.active:not(:disabled){box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent)}.chip.active:not(:disabled):hover{box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 50%,transparent)}
       .action.start:not(:disabled):hover{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:var(--accent);box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 45%,transparent)}.action.start.on{background:var(--accent);border-color:var(--accent);color:var(--text-primary-color,#fff);box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 55%,transparent)}.action.start.on:not(:disabled):hover{background:var(--accent);box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 70%,transparent)}.danger:not(:disabled):hover{box-shadow:0 8px 26px color-mix(in srgb,var(--error-color,#db4437) 55%,transparent)}
       .action:not(:disabled):active,.pill:not(:disabled):active,.chip:not(:disabled):active,.seg button:not(:disabled):active,.mnt-tile:active{transform:scale(.96)}
-      @container(max-width:300px){.controls{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+      @container(max-width:340px){.mnt-grid{grid-template-columns:repeat(var(--mnt-cols-narrow,2),minmax(0,1fr))}}@container(max-width:300px){.controls{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
     </style><ha-card>${content}</ha-card>`;
   }
 }
