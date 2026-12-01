@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 — 2026-12-01
+
+### Patch Changes
+
+- **One maintenance tile per job:** Home Connect reports some maintenance jobs through several entities, so the same job showed up more than once. Machine Care, the combined Machine Care & Filter reminder and the runs-left counter are now one **Machine Care** tile (it shows the runs left, or the reminder when one is on), and Smart Filter and Check Filter System are now one **Filter** tile. A Bosch dishwasher goes from 8 tiles to 5. Each entity still counts: the tile warns when any of them does and opens the one that needs attention.
+- **Maintenance row fits the card:** the tiles split the row evenly by how many there are, and on a narrow card more than three tiles wrap into two balanced rows, so the row never runs past the card's width.
+
 ## 0.6.0 — 2026-12-01
 
 ### Minor Changes
