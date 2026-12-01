@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 — 2026-12-01
+
+### Minor Changes
+
+- **Progress ring works for every programme:** when Home Connect reports no progress percentage (for example Machine Care), the ring and the percentage now fill from a time-based estimate (elapsed vs. remaining) instead of staying at 0%. Programmes that do report progress are unchanged.
+- **No duplicate running button:** while a programme runs the card no longer shows a separate filled "Running" button; the ring already shows the state and time, and Stop program remains for stopping the cycle.
+
+
 ## 0.5.5 — 2026-11-30
 
 ### Patch Changes
