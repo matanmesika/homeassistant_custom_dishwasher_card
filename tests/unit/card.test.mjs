@@ -444,18 +444,37 @@ test("the Start / Power on button is an outline, not a filled glowing button, wh
   assert.doesNotMatch(css, /\.action\.start\{background:var\(--accent\)/);
 });
 
-test("while a programme runs the button is filled with the accent colour and shows the state; idle it is an outline", () => {
+test("no separate running button while a programme runs; idle shows the start outline", () => {
   const entities = { operation: "sensor.dishwasher_operation_state", start: "button.dishwasher_start" };
   const states = { "sensor.dishwasher_operation_state": entityState("run"), "button.dishwasher_start": entityState("2026-11-30T08:00:00+00:00") };
   const card = createCard({ language: "en-US", entities, states });
   card._render();
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /<button class="action start on" data-info="operation"><ha-icon icon="mdi:dishwasher"><\/ha-icon>Running<\/button>/);
+  // While running the ring already shows the state and time, so no separate start/running button.
+  assert.doesNotMatch(html, /class="action start on"/);
   assert.doesNotMatch(html, /data-action="start"/);
-  assert.match(html, /\.action\.start\.on\{background:var\(--accent\)/);
 
   states["sensor.dishwasher_operation_state"] = entityState("ready");
   const idle = createCard({ language: "en-US", entities, states });
   idle._render();
   assert.match(idle.shadowRoot.innerHTML, /<button class="action start" data-action="start">/);
+});
+
+test("progress falls back to a time estimate when the sensor reports none", () => {
+  const entities = { operation: "sensor.dishwasher_operation_state", progress: "sensor.dishwasher_progress", remainingTime: "sensor.dishwasher_remaining" };
+  // Operation has been running for 30 min; 30 min remain; Home Connect reports 0% (e.g. Machine Care).
+  const started = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+  const states = {
+    "sensor.dishwasher_operation_state": { state: "run", attributes: {}, last_changed: started },
+    "sensor.dishwasher_progress": entityState("0", { unit_of_measurement: "%" }),
+    "sensor.dishwasher_remaining": entityState("30", { unit_of_measurement: "min" }),
+  };
+  const card = createCard({ language: "en-US", entities, states });
+  // ~30 of 60 minutes elapsed → about 50%.
+  const pct = card._progress();
+  assert.ok(pct > 40 && pct < 60, `expected a mid-run estimate, got ${pct}`);
+
+  // A real reported percentage is used as-is.
+  states["sensor.dishwasher_progress"] = entityState("73", { unit_of_measurement: "%" });
+  assert.equal(card._progress(), 73);
 });
