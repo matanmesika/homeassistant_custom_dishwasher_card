@@ -1,5 +1,5 @@
 // x-release-please-start-version
-const VERSION = "0.6.5";
+const VERSION = "0.6.6";
 // Brand logos shipped with the card, chosen by the device's manufacturer (logo: none hides it, logo: <url> overrides).
 const BRAND_LOGOS = {
   bosch: "data:image/webp;base64,UklGRt4aAABXRUJQVlA4INIaAADwWQCdASrAAMAAPhkMhEGhBK7VbwQAYSm7hdVD0lJvWdo/Df9o/iB5V7DO/fc7+c/6j/Ue6T3RRX/Xr2b+m/lH/Uf/x9jf8l/VfxN+g/3Ee4J/B/4j/Uf6T+w/9b/+nfy8wH8K/nf+S/sP3////8nf1V9kX65fgB8gH8q/qvpQexn6AH87/sfpQ/8X/dfvr9Gf7J/8T/Z/vR9Bv8m/pX+s/N/5APQA9AD1R+qf96/BjwY/tP45/uj69/h/zr9V/IT+zf9b3kf53xC87/6n8iPc7+L/Ur7J/XP2o/u37bfI390+mb1l4AX4z/KP7b/Xf2K/dr/a+5f9Ve6O0f/X+gF6p/Qf8R+S/9+/dX2Xv3z8qvcb69f4v+U/sB9AH8g/oH9+/Lr+7///6x/xHg3+XewH/K/6B/lv8B+zH+T/+H2o/xf+0/0X+d/6X+T/////+L/5v/e/9d/g/3Y/yv///AX+P/zb/Cf3X/Jf8j/Af/v/m/fB7Gv2W9kv9d/v1MsM0Gg0Gg0Ggzd7s7VohMmHm1aY4640eTeSfovsP8jq03Is3P/oeCFZ5tZy9R8FlEZot2oNKOjvXgyN01jtNVmB9IG0LRPPyc8ZXVIOsbs7c/718X1QotUoDIzFizg7EWzq+DacTiRUEelwOhI2YHiaWp0m/I+uZI+2NOz4aacGosOhb3m1nOHu5c5xCU4amEr+tNPCVywfezmL8yrJ9LaTHtWgHkkXqFV6HuDSt9CFa2MZtMb6IGK7wDPA/jNYkl6/xFcXDwSuM29aTIGja+eNsIukIsRnf8Z1SRHuOdXdfMOeajsMuMbcd8mkkEzEzpMNF+recBmXoGXKN/IyJ4tBwRj54cyy+Dp1UgfPQfAVSmXCc5iemVbJpY00JAXI0w2kqUkvPpt/nMDmYfu2J4UtkZ3EPOLQ0ht9PKnU6qUN/QlARBqNncBmyGW4IE9vvu8LqmZqwCcTicTcAAD+//X8gAL4ZiyLJsN+PE0iyGGDBSkkrOSnAdB0zm57DJrwBxHkotB60TVDJiBbOI8L2+NzJ04czcBILd+YQ2PZlX82+/oGlctTJW2LJbUQpvHaxxMEiizwMSTTqa6DjqqnobQvxiPnoHjBmZi7liMzoC1XKPeeFd/DgV33P505/8oGjWP97P1Vpvijj3orlBq0igk7DmEi9BqE7Ssyg5TExENMCoomDLBg1VMN0WUseL0JglCENBiPCqYsRgKZWor9GOSr+q9dxqn6SkkfTChZnqvKZ9By/QkgpPpKZkmrBTn/5l/c5Tw8GZE0KNH5n+1+C6OE+QvaEiQeXkRP40Cq43hel3ojGOCRatBXO1oSBVm0Xhbk/8PNVudNrtn/1/MhLZexYhfPbCOJV/HD6ZYoewhI9q0TOpwJh4M+AIDv9PB+58kSqpmfLB16qFV2ZjlY0tSxmnQXJZuLcZMoavngYWu/etEShYn6dv3NDBT2NWE5fGU+b7oQzRnA4aLiTSUHrQMX7ymRu8reLxXk3cbSmYIQRmuNcRflNb/upNkSwp0C9TX/5vyCH8pj1bE3GAH3N1+ba8oApUQ1uldxRkS+Ut5VTxOWAh3UOKF7QbeqkmFEB7umTQ5QbCS3y7fJgYfiZl6hHeq8AhISIUWPCq4mucHdyQF52hMso1YLS4XxBBa+Ovv7tJ+Vk5FYVpEeOuE48iLBhfF2noYe443yD6oWtZCjwtKiuyU+GelIMSW804ZxovSBRyv5uqyjW8L+r+JbZ3VZxC/odVjLthA1orwvjTVoXsdlEgkLpvkByIbDTbfoSpSmaWlUs/eiOU+nFAoHeQiWkGrcspmut0CKKjoE51hJl1n7z9YgFzjos32VTFM9HAonPRZSJA6AFrFRSBoV8gAo29AKjBpm9BJy834ZgDSdoMhwpf4zYlMjvddLFdjLy0Cg17J6QMrZRE4wA7HY/yQqTnTmGmAUkdnH1bEjejQDfomuEr85beuV5uBS59Ks89+NRYl0ML+vIBQE3M5mVPz2ZhdTxnisEgJLlcoR7UIoPecawtgUpQH/xTEJUxjktuUuZ5LUXQ4QyzQx82KBvm1XLZ0EfdrqJW6QxJ+KUZhq+bYYNlAN6EqCHFw8P/FoQ35ObgD/7csgnhx/MeDhKMdGR5/bUoKkUxMqqVElRs1KHq9fh+8zfY+7FFgyuJ7wp8PJtA9f5eyT0i31qpi0g2eIVI+OR/oNPZyupsj1BqikzS07/qGYEVrr+DzbhLhfKPVlA7D0OjZudlrwWxyV4xMncGiB9ttP4PLExmTqan3/n5HFewn09HmJgSUWe1Fc/D+SRBot/GPs4jjPQdpeCbyfpN8zeSwaybuv36MU4EL0hi82bxdkiP4utMdeZyWXm8QiIwMLBDgR+vEOZ1BkORpvYzi2Q3E7hl8F0inIGgNVa9SNFbJUv7L8TIWQkzUpn5Nkr0x4k/QvZuuISDcTp2K5eVIEDVkybL2lQ/NQ4WmGMTrrUS3KkEfXSJRKXmqU3e1JjoO8awgAAcz6YaAbS7ZU83gjbPlICowyvYeUtn8eLlUVLbkNQ4erKoiteja6B/Av45rQNR0UllAut0ZumvMvfZ1hm+Ffebv4kzpXRgo9rDNBwDoU5M9aLXuuVtbGqmAglt9yV1aVfUyfssMn2gdTEqvbYVsmnu0lr8bXi/3jMiT19rvUAC5uCfs0jSm5ba1ejEjNHT2waintANmg5vIe0txCgD2Ybd4K1zxRv6KYnMDv3Rr6fX1c/TMfFLqp5b6wCJEYuDQdHV4Mbb+Qric0qfKCHbSW5VAORmBZhDEp+zZD+eo3MWvoGJH2fvR8yrui8LdYIWQ0oD+U8Dyc9U27DUK2NBW5cV2XfrJXBe+ZbHmw/tfXMd3O244KYyP9Y0y2AeYOGFdhXbmHGy8npNvbrq9dWQiJrVixpBJruHRh9VSvzRfKh67yjm/48+RgC3W4ravKU5aDejHgA7CdWmQinPLDaefZaADCe2zChRbPYRG2GjcbBrf5f30Awjw0009/fN6QGPHCbh0PFIHCo8NpnJvwSXVxKYt44lyd4QQhejr9xPr4v40a5wAPh+oGJ9TvH2b23SCbfOhLdUB7/lgBSuDQ3FRkJ572ZFz+lLBnsF1Fren2fq/2mfFI77XmF6Vl25LOJPsMG0tiytgXqNhaMa5ZxLGHJDifSsENNSNqjmcIFaPeUFPG5JUrrNCf/u2O5o48YfTezuGzMs0uSnoZp9NB3XJOclKJXtOmbUGcNUafjwO/kTewAmyUD6Uyh527XT1fp9E9Iod6wgOe1yL07caRxeVw/3O1kMl9+EHMqIos9U1GzQf+nLoC9Zj+mIzQ9IgYPogLf1bHDaZQOoZYlVvHdfO5QoyBlGy+Tugh2WyHQhvj3Je5lckRR9jf/hZgqLrSp6R+WJs8Gs8pyKb7o84zi4AJ0efzo73D5tdKZA6+AFpuUuEi9arF1/h2XrIxHr3yakOwNxgYCSJat8B4JfOT4c+UL96EoAR2X6b5P9w3PIEDojO/fUUrpWE4QDx/2Yb3HkEahTZKnhPAFH6x00s3LCO5cfunnJZbq4lBmw3YyFF0EOvUWQQRM9ry/7oQAZmVcO09SAWnmmls6gEQOD/iBEak5EXUI59ETqpBljbKYnHRvi0cfF3+PIjdenDv4xp4Wa4B/34KzAOVVM/3kt7vlXooodK2W++qCWyT/BKFEnQDmgQIOQf5JHMT18rf3KJkkOiCP8ze5xxuUS5bGg2Ru/nwZ8ZAcZsoDaE9YADStJghCTl96FYdtCs+SA/Wvs6eZbK5lSOsTkM/BYG1n0Uem7CDLHpgQ8PC+DcbFNuanT4BKQXVYkJQdK7vjMr+kmmypgTSk7v4OdKRAV40bsFoGKsCW7fFUr+EECjtHZBxlLFV/Oj9RYgXi4YdF9eX2hNbKjeQPxkyYhVFzb+UBh9+juJoWgVFFSAlffYcpkyN4NLOniiV9yreNbc6MXvnpTeKqOUH7UNOp1oBCTLKJZkBPl0Y4G+s49gutFPTnRiof+so+awEXei7TedOGtiWkJ3ATU86vx61jpgNoC9I01hSIo5Npfir6Qm7OQj2TJ58YkizeVkkcZfTMygcKcrz0U5CBZPURfO/8j0ATntl4t7sCFVzoInjWMbxFrBEPQOBKr90K7FyBIjJBlG/CLOBOAXTrCS3pfOd5a8i/l8ESjTGDCcSljW/tN+gLsFfHWv06k4U+JX9l/c7PdkbHrCqDdjZGB6+kcHSTRkdVOCOEI/23Vs6Gf/i36HVyimAQnswDWGOovR35TB293R1yTHEPA25e7ap0s93uz7pciBr76esNrywJdu6mKzdTaiRAKPqFrLipZhBn3WePYxxon3ct2CqdShccv2Wca/+yZ7rXE5JzcmKGRuT3XqDG5Qmnp459wkoYFsd0wAmgZzsfjM+obmV9lzB1/b0O0QnMsoGxLGG/nVlV8L57hhytvgY5YzvN+wvEvUlLKoarArT2WJAt+QELqMUANtq0W1WzF6HhHO0R1+EU1CydidudtBPy3oa1nWnvog41x+kbNU0H1IXzbVeRsv/NGOYxv+FkTXqeS7c+Rr+lPDwf7gBN9w3oQFriosphj7NWqYogimnCwV3/Qzt1BnRHmbLiij3iAAwhf/8JBjYgU10H/mwJJf/+MUca9u/oOEpv1hv2TLcREpjmbXJsrvZ7YFLsQ6iyAtq8vtg3Z++gX+76mwunMk+DyQNh/rZjypMYFQJhgFmWloVBw34g0XX1A4uc0Edq1/uQPXG8Xjz068dDCpuL11b5y0gp2m6yWRKaMfLI3UV2x2lV+Md4yCF5Gv2rfT3pyf+aR1tcT9zDCVcUbTbU+hBZgGO0+++rT+Cg0nOWfze6PQ3IAqdO3gYSmW+hy4aGix/yvEPmn4HOlqE1RNkM1JmHhAZ7iNv9Fl6VxT51Pof6kOdjHW1Jxvc7ATdVmtPIqTGfgGGJ9ojvJDjWi9A08upq5Lrr2sAUZV6Q3ia9ZD25Ga3T9/KG/ItFmgMaU5dQBEvoSub79mFaiO5m8FrCnLnhRWyon01AU1ieSPPXhF9zVwlmsB0AaWyXDFGSXc8dW3SJ/uqRuMwJY4MMfEkGv5WCsK/u7zRPhqHVIB9hOnwaa9gTgXaLLT1f0nCskAWJzzZp19MUJDBI+iobrHFlg/eMbBQ97b/WgwU3daSWnzlDysq2p+vlB/aCNBDwjhQL8+c62458whNCvF53S46nZUm0BcwCdU1cg6cgXeA1Uipz8duOH8xvKuv6tqEWqo2EapMwn45FsBQ8DYKU17OCxy1kq63mWXl4Ce+uSE+8LTQ01E7a9Ug47xH30NzQh2v42ohM/JlodqIic+qLPXJdcS02QOQwibkJR8i2q8dJvjUA5eolxzpqvJ60ZnO3iMYGajkb4C/rjrzsC14iZ3nur+RH5Bsu18i+nj6J7z4Y4ySpPk/Wob8cM8XpbHvY782yPuC8fEX9xUpeCIVIjosQmWG/tJNNpdFTzs+EgQybUaSyQ5xKlVxMN+yZAzAS3a5YCN/anPD7drMBjDPIcqMYp/yoM95Q/MaeumpyiKq6Ere/vC6tt82dCO7TRmAaAe4Ti+MIo/6Nr28SYZQj3+O/1vZ7oupt4sGZ37FmxBfPzh8FFlVIZR8pSrnlLLiOq646Yi7FuGy6M6Lo24xeZhsirFxI4mDKnsWGfbHMN2aXmwIUjUNSzkA/1xhF6OvmwwzYt0IFp1UpD5wzEOKJPgx0wcE5/4AzqhDhWdnU+gMkIpNv293dSRbKUzLgHr00k3kdCeDGWs8blYPtRiXxHkmGx8foOgfVCApG8gvGhWs/mqqa+nXhSd65PRAH+bdIzIXUipLSEuUENXFxAjCa+Qyt8V62flogWh9W28VyQoh5qu/lTiaNHeNMFfV9EZDOSjOcg++7kWaBRccfjzSlq+MM8InyeedD2j8r7qW6vbxyZXQ+1TFjhD8f2soDOr73AoOtg5EtRORlbzk4vnyZ9FWjLFrwT7wnwJlfG8YKoVrbrR4o5WhceJoV5p81KHeYX+Pd4R4YAP/lBlHh4LnRWRaOJxYNMHvNHzAw6ZIQU37B9Bf6NSxwBlZijaQp/k6gvXp3r5UeMu3Vfq3xPTCPnEceEsF7J4G0p5Q72ua2Egw76l17902+qDOfkE5B/N783d2PgGhcuvMvExHoll+NNJNNmNcgLkecwFXB+i+YTsTXL4Dv09wb/bCNyv4LMPGoiXxMMZXfRI0EZSf5teeWPu3PNhaeqcrwoj61QAdkLdAy1vk2jbFcPda7w7hZfvNx4anZrys81gb2s7m198GtrRVISMX0ItN4qFwP76/T44vISayYZo/+/WHiHcvf0KBK+A3hGJgh1kMvytK6OAmCJEkxG1P++edA4RNEIA4yHmlLvXsbqD25u3zz6mNuGZYrV/hP+HLfRjfcTDQqinZjAOb44zLwNxY4fUQmu+NRqT9G1eGYRtWgTtr2hgLMBAYLEsRG3xAcP+02KnuUhOYOr9dOFA++wi0iAyJIscig+YHpLFx9pgLQD+I8u3Wcy9nokE8W5a7IQ+UusC3XGE1byCexy3xL83/HEpE3G1UJz55tIAD5d9G7d/nO7JqyPC5lpmTs7SN3tcQJEoMjFHvlS6bGPYifEy2IQVZ7lA9dzMFjNNu3fg7G+P1JDTO6D+1BGuiIhkixk6hXsytioKScsHbZkhytbHr9hvQIsCW8ilMBSrIwinEiq+zCiDmjOXJRBR3/7nzjbXLjGXpdter1PVSv7qgazgR6ZQKsiFRmF27vj1QQ+DRmwBDg8I1sMgjR7m8oXdopi98RiDv8Iv7Tw9WhfEuBVJ4zTNm7EPjxSpl8z8EHXk3za3gTdz7gqttv9it5DbOXFfnSiCLGJrhRfqbwj9G7kbO78ED3ak4TCi4RkpZC8OhYeM2naSDE77kudnyJuzx0GBb56JBK0hmfo64uo5Gvv8uHIP7rzyd5KSm1/n9Yjvex+G4VCweuJLEXcwitbaoXamkhHSwbOuOis2wPC2Wz7yAd7NwiqEtDyo/lbJDxBE+Qjt3a6fWvCeX3FYGa6ioQwK046EKPjt+XmX0SWIvBzUYl0awhBsjr8pD8cLf494u15ZRLRYQvlQEHUWq2WVD7O3XfkBnXWf7RIN//2bqWbBxXFMSOyCRvcEQ2kjhLSnmQfoZgoUHtHObPDXSR67a0SwFr4Y0/VWHtTO0vfH1UXK6VnNS5+nr0Qe3ecwnZoRLpgcQOwORdD8lNB3JidGFxFHkntzxP//oSt2AqkGcZHPX77IJco4999YWjxXxJZX7U9gcuSSueDh7LoU1HTSVHvJHYxUu0ySXuRb48NuhyFPw2eiY8ZiTK7jfmeltNmdxnPXxR+FFWxOglegg0jhptH2QSMgRkWKWclPPzgm4ec5Iqr11+8j/J0ogwpZ9HdyzK9LJcEVjnX3CQKHZX33HlOHbj/h4RnDqx1GtpHqj6sZXZSmD98uOzAvM0BM//9Wzk8dKAop3VBx+W5zJB7BREvZbGJ6N1ez2UFhyGTQoUxv0CznK9Yd7T4FrML0Vw90gw3zvsU96G2Z1mlu+zS63mdtwh9z5t3BvimgjncGZeIoycGExSG2+ypt7yYGP356Cb84YX96dxH3UmDBlfg3SjBB1Uqa2FsLCPGxXiQ2ZoaLBYYt8e/oJ0EzkJDZE/0D7IGikwCTGfF2jSE2BDDnk7VG7cGxcbp+0uExGuvyfeQp+qy0KUgQ4R9bcqqHeRpfHyY0dkfcsh2fudJ/U1TqAcXOyesi1MhjuR81cLs0/fWkqifUYEKFFgUYbnYAexoFkxQvTEiqx4FQn41kWpnUWzY/RnEUEtkQLMGicZuiE83roUCyr7catrsCJYS8b32hv3XFBdw6dKoZZ23aOAzR5A6P4M8CSnoPcnm2A9PtK64K9XPiRy16wEqD7reoCcoQEkyl7t2YmqSjurddkz113ayEwLf4iTK0UxHOEYCYrPZMtSR1XtUDpDwEK2EK1vm0dnxHtQvNRlkKO7nXh6zmdntpL+4CggjoqQWEXRjqhp2T4w8u0NgLUawTyRiz8qeqt+JfqvN7GUiP+d21at/wiy1SXmhtJq9BnQgXId8mZ3EDH8qhJ4yt8pg3zatF5xi9h3Oc0rbiJSu9IWrDYR+Fh84BuckBOYjqpNlnTIqKMl2evCDRJmnUc8bHqV3AOJjUI6k7RzQtA69H1J9JZx7ZazKvE7FHBAWnSUn6zPSQ7hNRtsNws6iANjHv5Xe8Gq8wVwU/tnmu9wdMT0npWZtfAG2H8CoytlgooU/9UQJ9IOGIShMU3yp00yw5WDUQ3VwynBz2xwFP/TdZ1w8d8//jt84tSL50ONwYNJySKQnEX7xAsCqZAVFquN8+XOmPYs6UZan1MahGWp+hyENhUnIDIlX7n4tltORZxE3shpdR/FKifDAweUmr5F271WLE//rz1yTQRg8sjaCTM5HUq6JlVF/kNVTxPHsVcpTRYusvH52LmrJmkXCv4dz6xA4HGWp+BFaIC8YBc8Af3MdS8bfREx4LZFsZRzkmtznuzwAZHZpqsoCo/cMIggt4ZavBJlE3R1/zPTDlMtOwSEnyJ7kN2ajm+sbKz+RqftGaIl+VDG5N9Ikt1y6yK6O3/HCxMH165zjxZZ5YD61Z3KA3DYw/b/PgixrxdRVJcGkuA58nFHF/SiX9ufEudG70FMM7NRiIGm8rrWgDsts0GAdqlOfLIDFXBChbM15Qt2C3MBliSxV3rgKKeTsnzKDdzvCwUCqWoqGkK19tjGMfSlTtNrC/jnedQgSXeFy0LtvX+qgI1GZx1wlVUTvTI8yMZOcKXbkRw8nGhjOxCSX79nQTmEE4Ne/ni2/c6BfSARDZlo3sETE5ZBmA8sL258BMFQ2Non0dzRgrzOSB/AGkbOvrgpIigq9AnzZN2D3PGu+/CyNbLMUkKjGz/0GXCUPsnomaGj3CCbElKIUOOKXo9ajrwmyM4fKHRg9nNCXubV4LVl12XsVeOKyM5xtLPqtnHD5k9OmGK9LZRfUsyiT5FtRdjrxL6w8YIJ9VDP+lTUAgydRMwY1ZmZFOO48SSxTUVIDp2h/YoVErG2IvexmPxvGCjiex3xVeqdFMOJ9lCHL6bgDTaihXYhgSzJqmynFkO7/W5wAAAJcIAAA==",
@@ -562,7 +562,7 @@ class DishwasherCard extends HTMLElement {
       <div class="card" role="group" aria-label="${this._escape(this._config.title)}" style="--accent:${this._escape(this._config.accent_color || "var(--primary-color)")}">
         <div class="head">
           ${this._badge()}
-          <div class="name"><b>${this._escape(this._config.title || this._model())}</b><small>${this._escape(t[operation] || t.unknown)}${program ? ` · ${this._escape(this._programLabel(program))}` : ""}</small></div>
+          <div class="name"><b>${this._escape(this._config.title || this._model())}</b><small><span class="lnk" role="button" tabindex="0" data-info="operation">${this._escape(t[operation] || t.unknown)}</span>${program ? ` · <span class="lnk" role="button" tabindex="0" data-info="${this._state("activeProgram") && !["", "unknown", "unavailable", "none"].includes(this._state("activeProgram").state) ? "activeProgram" : "selectedProgram"}">${this._escape(this._programLabel(program))}</span>` : ""}</small></div>
           ${this._state("connectivity") ? `<button class="pill ${online ? "good" : "bad"}" data-info="connectivity"><i class="dot"></i>${online ? t.online : t.offline}</button>` : ""}
         </div>
         <div class="top ${right ? "flip" : ""}">
@@ -786,7 +786,7 @@ class DishwasherCard extends HTMLElement {
       .ring{width:106px;height:106px;flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(135deg)}circle{fill:none;stroke-width:9;stroke-linecap:round}.track{stroke:var(--divider-color)}.value{stroke:var(--accent);transition:stroke-dasharray .4s}.ring .clock{font-size:1.45rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.ring .operation{font-size:.78rem;font-weight:600;color:var(--secondary-text-color)}.ring .pct{position:absolute;bottom:4px;font-size:.75rem;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
       .stats{flex:1;min-width:0;max-width:150px;display:flex;flex-direction:column;gap:6px}.stat{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:grid;grid-template-columns:18px 1fr auto;align-items:center;column-gap:6px;row-gap:3px;text-align:start}.stat ha-icon{--mdc-icon-size:16px;display:flex;color:var(--secondary-text-color)}.stat span{font-size:.78rem;color:var(--secondary-text-color)}.stat b{font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}.stat .bar{grid-column:2/4;height:4px;border-radius:999px;background:var(--divider-color);overflow:hidden;display:block}.stat .bar i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
       .operation.run{color:var(--success-color,#43a047)!important}.operation.pause,.operation.delayedstart{color:var(--warning-color,#f9a825)!important}.operation.error{color:var(--error-color,#db4437)!important}
-      .status{display:flex;flex-wrap:wrap;gap:6px}.pill{border:0;border-radius:999px;background:color-mix(in srgb,currentColor 12%,var(--secondary-background-color));font:inherit;font-size:.85rem;padding:6px 12px 6px 9px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:box-shadow .18s}.pill ha-icon{--mdc-icon-size:17px;display:flex}.pill:hover{box-shadow:0 6px 18px rgba(0,0,0,.3)}.pill .dot{width:8px;height:8px;border-radius:50%;background:currentColor}.head{display:flex;align-items:center;gap:10px}.name{flex:1;display:flex;flex-direction:column;min-width:0}.badge{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;overflow:hidden;background:var(--accent);color:var(--text-primary-color,#fff);font-size:.6rem;font-weight:800;letter-spacing:.03em;box-shadow:0 4px 12px rgba(0,0,0,.25)}.badge.img{background:#fff}.badge img{width:100%;height:100%;object-fit:contain;display:block}.name b{font-size:1.05rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.name small{font-size:.8rem;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .status{display:flex;flex-wrap:wrap;gap:6px}.pill{border:0;border-radius:999px;background:color-mix(in srgb,currentColor 12%,var(--secondary-background-color));font:inherit;font-size:.85rem;padding:6px 12px 6px 9px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:box-shadow .18s}.pill ha-icon{--mdc-icon-size:17px;display:flex}.pill:hover{box-shadow:0 6px 18px rgba(0,0,0,.3)}.pill .dot{width:8px;height:8px;border-radius:50%;background:currentColor}.head{display:flex;align-items:center;gap:10px}.name{flex:1;display:flex;flex-direction:column;min-width:0}.badge{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;overflow:hidden;background:var(--accent);color:var(--text-primary-color,#fff);font-size:.6rem;font-weight:800;letter-spacing:.03em;box-shadow:0 4px 12px rgba(0,0,0,.25)}.badge.img{background:#fff}.badge img{width:100%;height:100%;object-fit:contain;display:block}.name b{font-size:1.05rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.name small{font-size:.8rem;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lnk{cursor:pointer;border-radius:6px;padding:0 2px;transition:background .15s}.lnk:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
       .controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.select{position:relative}.select select{color-scheme:var(--dw-scheme,normal);width:100%;height:36px;appearance:none;border:1px solid var(--divider-color);border-radius:999px;padding:0 34px 0 14px;background:var(--secondary-background-color);color:var(--primary-text-color);font:inherit;cursor:pointer}.select option{background:var(--dropdown-background-color,var(--primary-background-color,#1c1c1c));color:var(--dropdown-text-color,var(--primary-text-color))}.select select:disabled{opacity:.6;cursor:default}.select>ha-icon{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;--mdc-icon-size:20px}
       .segments{display:flex;gap:2px;padding:3px;height:36px;box-sizing:border-box;border:1px solid var(--divider-color);border-radius:999px;background:var(--secondary-background-color)}.segments button{flex:1 1 0;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer;transition:background .15s}.segments button:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
       .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--divider-color);border-radius:999px;background:var(--secondary-background-color);color:inherit;font:inherit;font-size:.85rem;padding:5px 11px 5px 8px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:box-shadow .18s,border-color .18s}.chip ha-icon{--mdc-icon-size:16px;display:flex;color:var(--secondary-text-color)}.chip:hover{box-shadow:0 6px 18px rgba(0,0,0,.3)}.chip.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--secondary-background-color))}.chip.active ha-icon{color:var(--accent)}.chip.armed{border-style:dashed}.chip:disabled{opacity:.45;cursor:default;box-shadow:none}
@@ -914,6 +914,9 @@ console.info(`%c DISHWASHER-CARD %c ${VERSION} `, "color:#fff;background:#1976d2
   const TAG = 'dishwasher-card';
   // Hover: anything you can tap gets a soft shadow and a ring in the card's own accent; tabs too.
   const CSS = `
+    /* The logo in the header opens the device's page in Settings. */
+    :is(.head, header) .badge { cursor: pointer; transition: box-shadow .2s ease; }
+    :is(.head, header) .badge:hover { box-shadow: var(--card-glow); }
     /* An icon keeps its place while it loads, so the text beside it never gets narrower afterwards. */
     ha-icon:not([hidden]) { min-width: var(--mdc-icon-size, 24px); min-height: var(--mdc-icon-size, 24px); }
     :host { --card-glow: 0 6px 18px rgba(0,0,0,.35), 0 0 0 1px color-mix(in srgb, var(--accent, var(--primary-color)) 45%, transparent); }
@@ -936,26 +939,89 @@ console.info(`%c DISHWASHER-CARD %c ${VERSION} `, "color:#fff;background:#1976d2
     const own = [...el.classList].filter((c) => !STATE.test(c)).sort().join('.');
     const box = el.parentElement?.closest('[class]');
     const where = box ? [...box.classList].filter((c) => !STATE.test(c)).sort().join('.') : '';
-    return `${el.localName}.${own}<${box?.localName ?? ''}.${where}`;
+    // Labels share a size within one section (tab) of a card, not across sections.
+    return `${el.closest('[data-section]')?.dataset.section ?? ''}|${el.localName}.${own}<${box?.localName ?? ''}.${where}`;
   };
-  const fit = (root, sizes) => {
+  // Whether an element is a label that can be cut with "…" is looked up once per element.
+  const LABEL = new WeakMap();
+  const isLabel = (el) => {
+    let v = LABEL.get(el);
+    if (v === undefined) { v = getComputedStyle(el).textOverflow === 'ellipsis'; LABEL.set(el, v); }
+    return v;
+  };
+  // s: { sizes, bases, outliers } per card. Only groups that are new or have a label cut are measured again,
+  // so a redraw that changes a few values costs one layout, not a few per group.
+  const fit = (root, s) => {
     const groups = new Map();
     for (const el of root.querySelectorAll('*')) {
       if (el.style.fontSize && el.dataset.fit === undefined) continue;
-      if (!el.clientWidth || getComputedStyle(el).textOverflow !== 'ellipsis') continue;
+      if (!el.clientWidth || !isLabel(el)) continue;
       const key = kind(el);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(el);
     }
+    // 1) Writes only: a new label in a group that already has its size takes it straight away.
     for (const [key, els] of groups) {
+      const size = s.sizes.get(key), base = s.bases.get(key);
+      if (size === undefined || base === undefined) continue;
+      for (const el of els) if (el.dataset.fit === undefined) { el.style.fontSize = size < base ? `${size}px` : ''; el.dataset.fit = ''; }
+    }
+    // 2) Reads only: which groups are new, or have a label that is cut now (other than one too long at any size).
+    const todo = [...groups].filter(([key, els]) => !s.sizes.has(key)
+      || els.some((el) => el.scrollWidth > el.clientWidth && !s.outliers.get(key)?.has(el.textContent)));
+    // 3) Only those are fitted again.
+    for (const [key, els] of todo) {
       els.forEach((el) => { el.style.fontSize = ''; });
       const base = parseFloat(getComputedStyle(els[0]).fontSize);
-      let size = Math.min(sizes.get(key) ?? base, base);
+      let size = Math.min(s.sizes.get(key) ?? base, base);
       const set = () => els.forEach((el) => { el.style.fontSize = size < base ? `${size}px` : ''; el.dataset.fit = ''; });
-      set();
-      while (els.some((el) => el.scrollWidth > el.clientWidth) && size > base * 0.75) { size -= 0.5; set(); }
-      sizes.set(key, size);
+      // A label too long to fit even at the smallest size is cut with "…" instead, and doesn't make the others smaller.
+      const keep = size;
+      size = base * 0.75; set();
+      const fitting = els.filter((el) => el.scrollWidth <= el.clientWidth);
+      s.outliers.set(key, new Set(els.filter((el) => !fitting.includes(el)).map((el) => el.textContent)));
+      size = keep; set();
+      while (fitting.some((el) => el.scrollWidth > el.clientWidth) && size > base * 0.75) { size -= 0.5; set(); }
+      s.sizes.set(key, size); s.bases.set(key, base);
     }
+  };
+  // A link to this card (…?card=<tag>, and &entity=<id> when the page has more than one) scrolls to it and
+  // makes it glow once; the dashboard's pop-ups use it to jump to a device's own page.
+  const focus = (card) => {
+    const q = new URLSearchParams(location.search);
+    if (q.get('card') !== TAG) return;
+    const want = q.get('entity');
+    if (want && card._config?.entity !== want) return;
+    setTimeout(() => {
+      if (!card.isConnected) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const ring = 'color-mix(in srgb, var(--primary-color) 70%, transparent)';
+      card.animate([{ boxShadow: '0 0 0 0 transparent' }, { boxShadow: `0 0 0 3px ${ring}`, offset: 0.25 }, { boxShadow: `0 0 0 3px ${ring}`, offset: 0.7 }, { boxShadow: '0 0 0 0 transparent' }], { duration: 2200, easing: 'ease-out' });
+      q.delete('card'); q.delete('entity');
+      history.replaceState(history.state, '', `${location.pathname}${q.toString() ? `?${q}` : ''}${location.hash}`);
+    }, 450);
+  };
+  // Tapping the logo in the header opens the device's page in Settings (its integration, entities and logs).
+  const deviceOf = (card) => {
+    const direct = card._dev?.id ?? card._device?.id;
+    if (direct) return direct;
+    const entities = (card._hass ?? card.hass)?.entities ?? {};
+    const ids = [];
+    const take = (v) => { if (typeof v === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(v) && !ids.includes(v)) ids.push(v); };
+    for (const src of [card._entity, card._config?.entity, card._config, card._c, card._roles, card._map, card._entities]) {
+      if (src && typeof src === 'object') Object.values(src).forEach(take); else take(src);
+    }
+    return ids.map((id) => entities[id]?.device_id).find(Boolean);
+  };
+  const openDevice = (card, ev) => {
+    const badge = ev.composedPath().find((el) => el instanceof Element && el.classList.contains('badge') && el.closest('.head, header'));
+    // A card can name its own page (the Raspberry Pi card opens the hardware page); otherwise the device's page.
+    const id = badge && !card._logoPath && deviceOf(card);
+    const path = badge && (card._logoPath ?? (id ? `/config/devices/device/${id}` : undefined));
+    if (!path) return;
+    ev.stopPropagation();
+    history.pushState(null, '', path);
+    window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
   };
   const setup = (card) => {
     const root = card.shadowRoot;
@@ -963,15 +1029,22 @@ console.info(`%c DISHWASHER-CARD %c ${VERSION} `, "color:#fff;background:#1976d2
     card.__shared = true;
     const s = style();
     if (s && !root.adoptedStyleSheets.includes(s)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, s];
-    // New text is fitted before the browser draws it, so a label never shows big and then shrinks;
-    // a new card width starts the sizes over, a moment after the resize.
-    const sizes = new Map();
-    let timer;
-    const later = () => { clearTimeout(timer); timer = setTimeout(() => { sizes.clear(); fit(root, sizes); }, 100); };
-    card.__sharedObs = [new MutationObserver(() => { fit(root, sizes); requestAnimationFrame(() => fit(root, sizes)); }), new ResizeObserver(later)];
+    // New text is fitted before the browser draws it, so a label never shows big and then shrinks.
+    // A new card width (the dashboard laying itself out while it loads, a turned phone) starts the sizes over
+    // straight away, also before the browser draws, and so does the font finishing loading.
+    const sizes = { sizes: new Map(), bases: new Map(), outliers: new Map() };
+    const later = () => { sizes.sizes.clear(); sizes.bases.clear(); sizes.outliers.clear(); fit(root, sizes); };
+    // The second look, a frame later, catches an icon or font that finished loading; it only measures what changed.
+    let next = 0;
+    card.__sharedObs = [new MutationObserver(() => { fit(root, sizes); cancelAnimationFrame(next); next = requestAnimationFrame(() => fit(root, sizes)); }), new ResizeObserver(later)];
     card.__sharedObs[0].observe(root, { childList: true, subtree: true, characterData: true });
     card.__sharedObs[1].observe(card);
     later();
+    document.fonts?.ready?.then(() => { if (card.isConnected) later(); });
+    card.__focus = () => focus(card);
+    window.addEventListener('location-changed', card.__focus);
+    focus(card);
+    if (!root.__deviceLink) { root.__deviceLink = true; root.addEventListener('click', (ev) => openDevice(card, ev)); }
     return true;
   };
   const patch = (C) => {
@@ -986,6 +1059,7 @@ console.info(`%c DISHWASHER-CARD %c ${VERSION} `, "color:#fff;background:#1976d2
     };
     C.prototype.disconnectedCallback = function (...args) {
       this.__sharedObs?.forEach((o) => o.disconnect());
+      if (this.__focus) window.removeEventListener('location-changed', this.__focus);
       this.__shared = false;
       return disconnected?.apply(this, args);
     };
