@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.6 — 2026-12-02
+
+### Patch Changes
+
+- **Faster redraws:** labels are measured again only when something about them changed (a new label or one that would be cut), not on every update, so the card redraws about three times faster and the dashboard stays smooth.
+- **No grow-then-shrink on load:** labels fit at once when the dashboard lays the card out or the font finishes loading, before anything is drawn.
+- **Header parts open their entities:** the operation state and the programme under the name each open their own entity.
+- **Logo opens the device page:** tapping the logo opens the dishwasher's page in Settings.
+
 ## 0.6.2 — 2026-12-02
 
 ### Patch Changes
