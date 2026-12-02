@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2 — 2026-12-02
+
+### Patch Changes
+
+- **Hover, like the author's other cards:** every button, chip, tile and the machine picture glow softly with a ring in the card's accent colour when the mouse is over them.
+- **Labels fit:** a label that would be cut with "…" on a narrow card shrinks a little instead (down to 75% of its size).
+
 ## 0.6.1 — 2026-12-01
 
 ### Patch Changes
