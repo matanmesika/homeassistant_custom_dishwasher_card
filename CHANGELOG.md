@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.8 — 2026-12-02
+
+### Patch Changes
+
+- **Lighter label fitting:** the label check now looks only at labels (from a cached style check) before measuring anything, so a redraw no longer reads the size of every element in the card.
+
 ## 0.6.6 — 2026-12-02
 
 ### Patch Changes
