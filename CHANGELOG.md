@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.9 — 2026-12-03
+
+### Patch Changes
+
+- **One look with the author's other cards:** hover is a soft glow in the card's colour with a light fill, a selected chip is a light tint and ring in that colour, the header (logo corners, title and status sizes) and the keyboard focus ring are the same as on the other cards. Hover rules that the shared style already covered were removed.
+
 ## 0.6.8 — 2026-12-02
 
 ### Patch Changes
